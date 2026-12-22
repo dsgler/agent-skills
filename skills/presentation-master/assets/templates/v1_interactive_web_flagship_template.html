@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>如何做一个好的 Presentation — 10 分钟主讲旗舰交互版 (20 页)</title>
+<style>
+:root {
+  --bg: #090C12;
+  --fg: #F8FAFC;
+  --muted: #94A3B8;
+  --dim: #475569;
+  --line: rgba(248, 250, 252, 0.14);
+  --amber: #F59E0B;
+  --cyan: #38BDF8;
+  --red: #EF4444;
+  --green: #10B981;
+  --font: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100vw; height: 100vh; height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Progress Bar */
+.progress-track {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+  background: rgba(255,255,255,0.06); z-index: 300;
+}
+.progress-fill {
+  height: 100%; width: 5%;
+  background: linear-gradient(90deg, var(--amber), var(--cyan));
+  transition: width 0.55s var(--ease);
+}
+
+/* Slide Stage */
+.deck { width: 100%; height: 100%; position: relative; }
+.slide {
+  position: absolute; inset: 0;
+  padding: clamp(1.8rem, 3.6vw, 3.4rem) clamp(2.5rem, 5vw, 5.2rem) clamp(2.6rem, 4.2vw, 3.8rem);
+  display: flex; flex-direction: column; justify-content: space-between;
+  opacity: 0; pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+}
+.slide.active {
+  opacity: 1; pointer-events: auto; transform: translateY(0);
+}
+
+/* Minimal Header & Footer */
+.meta-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; letter-spacing: 0.14em; color: var(--muted);
+  text-transform: uppercase;
+}
+.kicker { color: var(--cyan); font-weight: 700; letter-spacing: 0.16em; }
+.kicker.warn { color: var(--red); }
+.kicker.gold { color: var(--amber); }
+
+.headline {
+  font-size: clamp(1.85rem, 3.2vw, 2.95rem);
+  font-weight: 800; line-height: 1.18; letter-spacing: -0.02em;
+  margin-top: 0.45rem;
+  max-width: 92%;
+}
+.subline {
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  color: var(--muted); margin-top: 0.5rem; font-weight: 400;
+  max-width: 78%;
+}
+
+.stage-body {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 0; padding: 1.2rem 0 0.6rem;
+  position: relative;
+}
+
+.foot-hint {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.82rem; color: var(--dim); letter-spacing: 0.06em;
+}
+
+/* Typography utilities */
+.hero-num {
+  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  font-weight: 900; line-height: 0.95; letter-spacing: -0.04em;
+}
+.amber { color: var(--amber); }
+.cyan { color: var(--cyan); }
+.red { color: var(--red); }
+.green { color: var(--green); }
+.serif { font-family: var(--serif); }
+.mono { font-family: var(--mono); }
+
+/* Clean 2-column & layout splits (NO borders, NO rounded boxes) */
+.split-2 {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 4.5rem);
+  align-items: center;
+}
+.split-wide {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: 1.35fr 0.85fr; gap: clamp(2rem, 3.5vw, 4rem);
+  align-items: center;
+}
+.split-left-narrow {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: 0.85fr 1.35fr; gap: clamp(2rem, 3.5vw, 4rem);
+  align-items: center;
+}
+
+/* Real Evidence Frame (Clean sharp edge, shadow only, caption underneath) */
+.evidence-img {
+  width: 100%; max-height: 58vh; object-fit: contain;
+  display: block; border-radius: 4px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.caption {
+  margin-top: 0.7rem; font-size: 0.92rem; color: var(--muted); line-height: 1.45;
+}
+
+/* Interactive Controls (minimal pill buttons, zero clutter) */
+.btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.btn {
+  background: rgba(248, 250, 252, 0.08);
+  color: var(--fg); border: 1px solid rgba(248, 250, 252, 0.22);
+  padding: 0.55rem 1.15rem; border-radius: 999px;
+  font-size: 0.92rem; font-weight: 600; cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.22s var(--ease);
+}
+.btn:hover { background: rgba(248, 250, 252, 0.16); transform: translateY(-1px); }
+.btn.active { background: var(--amber); color: #090C12; border-color: var(--amber); }
+.btn.red-active { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.cyan-active { background: var(--cyan); color: #090C12; border-color: var(--cyan); }
+
+/* Slide 1 Hero */
+.s01-wrap {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center;
+}
+.s01-bg {
+  position: absolute; right: -4%; top: 50%; transform: translateY(-50%);
+  width: 62%; height: 86%; object-fit: cover; opacity: 0.78;
+  mask-image: linear-gradient(to left, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 98%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 98%);
+  pointer-events: none;
+}
+.s01-content { position: relative; z-index: 2; max-width: 62%; }
+.s01-title {
+  font-size: clamp(2.8rem, 5.2vw, 4.8rem);
+  font-weight: 900; line-height: 1.12; letter-spacing: -0.03em;
+}
+
+/* Glance Challenge Overlay (S03) */
+.challenge-stage { position: relative; width: 100%; max-width: 960px; text-align: center; }
+.challenge-mask {
+  position: absolute; inset: 0;
+  background: rgba(9, 12, 18, 0.96);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.2rem; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.challenge-mask.visible { opacity: 1; pointer-events: auto; }
+
+/* Before/After Compare Toggle & Split (S08 & S10) */
+.compare-stage { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 1rem; }
+.compare-bar { display: flex; justify-content: space-between; align-items: center; }
+.compare-view { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.compare-panel {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3rem;
+  opacity: 0; pointer-events: none; transform: scale(0.985);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.compare-panel.show { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+/* Clean Open List (No boxes!) */
+.open-list { list-style: none; display: flex; flex-direction: column; gap: 1.4rem; }
+.open-list li { padding-left: 1.4rem; border-left: 2px solid var(--amber); }
+.open-list li.red-line { border-left-color: var(--red); }
+.open-list li.cyan-line { border-left-color: var(--cyan); }
+.open-list h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.25rem; }
+.open-list p { font-size: 1rem; color: var(--muted); line-height: 1.5; }
+
+/* Big Stat Strip (Borderless divider lines only) */
+.stat-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; width: 100%;
+  border-top: 1px solid var(--line); padding-top: 2rem;
+}
+.stat-item .num { font-size: clamp(2.8rem, 4.8vw, 4.4rem); font-weight: 900; line-height: 1; }
+.stat-item .lbl { margin-top: 0.5rem; font-size: 1rem; color: var(--muted); }
+
+/* S13 Visual Surgery Bar Chart */
+.surgery-chart { width: 100%; max-width: 920px; }
+.bar-track { fill: rgba(255,255,255,0.06); transition: opacity 0.3s; }
+.bar-rect { transition: all 0.45s var(--ease); }
+.grid-line { stroke: rgba(255,255,255,0.16); stroke-width: 1; transition: opacity 0.35s; }
+.frame-box { stroke: rgba(255,255,255,0.4); stroke-width: 1.5; fill: none; transition: opacity 0.35s; }
+
+/* S17 Silence Pulse */
+.pulse-ring {
+  width: 210px; height: 210px; border-radius: 50%;
+  border: 2px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; cursor: pointer;
+}
+.pulse-ring.beating::after {
+  content: ""; position: absolute; inset: -18px; border-radius: 50%;
+  border: 2px solid var(--amber);
+  animation: pulseOut 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes pulseOut {
+  0% { transform: scale(0.85); opacity: 0.95; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+/* S18 Timeline Strip */
+.timeline-bar {
+  width: 100%; display: grid; grid-template-columns: 1fr 4fr 3.5fr 1.5fr; gap: 6px; height: 64px;
+}
+.t-seg {
+  display: flex; flex-direction: column; justify-content: center; padding: 0 1rem;
+  border-radius: 4px; font-weight: 700;
+}
+
+/* Presenter HUD (Press P) */
+.hud {
+  position: fixed; bottom: 1.2rem; right: 1.4rem; width: 420px;
+  background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px;
+  padding: 1rem 1.2rem; z-index: 500;
+  display: none; flex-direction: column; gap: 0.5rem;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+}
+.hud.open { display: flex; }
+.hud-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.85rem; color: var(--cyan); }
+.hud-cue { font-size: 0.92rem; line-height: 1.5; color: var(--fg); }
+
+/* Slide Dots / Nav */
+.nav-controls {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.9rem; z-index: 250;
+  font-size: 0.82rem; color: var(--muted); font-family: var(--mono);
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0.2rem 0.5rem;
+}
+.nav-btn:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- S01: Cover -->
+  <section class="slide active" data-time="0:30" data-cue="开场不要介绍我是谁。直接抛出反常识问题：为什么台下认真听的人不到 10%？因为 90% 的 PPT 本质上是给人读的 Word 文档，而不是给人看的舞台视觉。">
+    <div class="meta-row">
+      <span class="kicker gold">PRESENTATION MASTERCLASS · 10 MIN</span>
+      <span>01 / 20</span>
+    </div>
+    <div class="stage-body">
+      <div class="s01-wrap">
+        <img class="s01-bg" src="../../03_visual_assets/s01_spotlight_origami_dark.jpg" alt="Spotlight Origami" />
+        <div class="s01-content">
+          <p class="cyan" style="font-size:1.1rem;font-weight:700;letter-spacing:0.14em;margin-bottom:0.9rem;">超越 PPT 的现场表达课</p>
+          <h1 class="s01-title">为什么 <span class="amber">90%</span> 的 PPT<br>都在毁掉你的演讲？</h1>
+          <p class="subline" style="margin-top:1.4rem;max-width:100%;">融合 MIT · 微软研究院 · 雷军/罗永浩/柴静 · 3 份真实 AI PPT 现场手术拆解</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint">
+      <span>按 ← / → 或空格翻页 · 按 P 开启讲者计时提词器</span>
+      <span>10 分钟组会 / 学术 / 路演通用法则</span>
+    </div>
+  </section>
+
+  <!-- S02: Crime Scene Gallery (Real 3 AI PPTs) -->
+  <section class="slide" data-time="0:35" data-cue="这不是假想敌。这是今天 AI 一键生成的 3 份真实 PPT——学术 3DGS 两份、课程思政一份。我们用自动化脚本一扫：43 页里藏着 141 处底层碰撞、截断和拉伸。观众一秒就能认出：这是 AI 糊弄的。">
+    <div class="meta-row">
+      <span class="kicker warn">REAL AI-PPT FORENSICS · 真实犯罪现场</span>
+      <span>02 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">实测 3 份真实 AI PPT：<span class="red">43 页里检出 141 处格式缺陷</span></h2>
+      <p class="subline">点击切换三份真实反面样本（非模拟图，全为真实导出的事故现场）</p>
+    </div>
+    <div class="stage-body">
+      <div class="split-wide">
+        <div style="text-align:center;">
+          <img id="crimeImg" class="evidence-img" src="../../03_visual_assets/ai_teardown/ai_deck_a_s12_card_breakout.png" alt="AI Crime Scene" />
+          <p id="crimeCap" class="caption"><span class="red" style="font-weight:700;">Deck A（3DGS 19 页 / 39 错）P12：</span>右边文字直接刺破卡片边框并冲出画布裁断（0.14 F...）</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+          <div class="btn-row">
+            <button class="btn red-active" onclick="setCrime(0, this)">样本 A：学术 3DGS (39 错)</button>
+            <button class="btn" onclick="setCrime(1, this)">样本 B：豆包 3DGS (65 错)</button>
+            <button class="btn" onclick="setCrime(2, this)">样本 C：思政展示 (37 错)</button>
+          </div>
+          <ul class="open-list" id="crimeNotes">
+            <li class="red-line"><h3>卡片成瘾 + 胶囊底栏</h3><p>每页用浅灰圆角框套死段落，再在最底端硬贴一条深蓝“判断：”胶囊。</p></li>
+            <li class="red-line"><h3>0 张真实渲染图</h3><p>讲 SIGGRAPH 图形学论文整整 19 页，没有一张真实的 3D 重建画面。</p></li>
+            <li class="red-line"><h3>废片占掉 31.6%</h3><p>目录页 + 4 张巨型“01–04”分隔页 + “谢谢聆听”，白白浪费 6 页。</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>数据来源：`officecli view issues` 逐页审计</span><span>点击右侧按钮切换 3 份样本</span></div>
+  </section>
+
+  <!-- S03: 3-Second Glance Challenge -->
+  <section class="slide" data-time="0:30" data-cue="别光看错误数，我们来做个 3 秒实验。点击开始挑战：我给你们 3 秒看这张 AI 学术 PPT 的第 5 页。好，时间到——请问 LPIPS 是多少？没人记得！连作者自己都要在右边附一份“怎样读这张表”说明书。">
+    <div class="meta-row">
+      <span class="kicker gold">COGNITIVE OVERLOAD TEST · 现场 3 秒挑战</span>
+      <span>03 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">3 秒钟，你能记住这张 AI 学术页里的几个数字？</h2>
+      <p class="subline">Deck A 第 5 页原图实拍：7 列密集表格 + 右侧竟然被迫附带一份「怎样读这张表」说明书</p>
+    </div>
+    <div class="stage-body">
+      <div class="challenge-stage">
+        <img class="evidence-img" style="max-height:52vh;margin:0 auto;" src="../../03_visual_assets/ai_teardown/ai_deck_a_s05_table_manual.png" alt="Deck A Slide 5 Table + Reading Guide" />
+        <div class="btn-row" style="justify-content:center;margin-top:0.9rem;">
+          <button class="btn cyan-active" id="glanceBtn" onclick="startGlanceTest()">开始 3.0 秒扫视挑战</button>
+          <span class="mono cyan" id="glanceTimer" style="font-size:1.2rem;font-weight:700;">3.0s READY</span>
+        </div>
+        <div class="challenge-mask" id="glanceMask">
+          <p class="red mono" style="font-size:1.1rem;letter-spacing:0.2em;">TIME'S UP · 3.0 秒已到</p>
+          <h3 style="font-size:2.4rem;font-weight:900;">请问 Instant-NGP 的 LPIPS 是多少？</h3>
+          <p class="subline" style="max-width:65%;margin:0;">如果需要给 PPT 配一栏「怎样读这张表」，这张表从一开始就不该出现。</p>
+          <button class="btn" onclick="resetGlanceTest()">重新查看原图</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>铁律：幻灯片是“瞬时路牌”，不是“论文附录”</span><span>互动按钮测试观众工作记忆</span></div>
+  </section>
+
+  <!-- S04: Dual-Channel Bottleneck -->
+  <section class="slide" data-time="0:25" data-cue="为什么你们刚才记不住？MIT 认知科学给出了答案：人脑只有一个语言处理器。观众看满屏文字时默读，就会直接切断听你说话的耳朵。">
+    <div class="meta-row">
+      <span class="kicker">FIRST PRINCIPLE · 认知科学底层</span>
+      <span>04 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">人脑只有<span class="cyan">一个语言处理器</span>：阅读会立刻静音你的声音</h2>
+      <p class="subline">Mayer 多媒体双通道理论 — 视觉看图，听觉听讲；用文字塞满屏幕，等于拿自己写的话和自己的嘴打架</p>
+    </div>
+    <div class="stage-body">
+      <svg viewBox="0 0 1100 420" style="width:100%;max-width:1040px;height:auto;">
+        <!-- Bad Path -->
+        <text x="40" y="45" fill="#EF4444" font-size="20" font-weight="700">错误：文字墙 PPT = 双重语言通道拥堵</text>
+        <rect x="40" y="75" width="220" height="58" rx="6" fill="none" stroke="#EF4444" stroke-width="2"/>
+        <text x="150" y="110" fill="#F8FAFC" font-size="18" text-anchor="middle">密密麻麻文字（视觉）</text>
+        <rect x="40" y="155" width="220" height="58" rx="6" fill="none" stroke="#94A3B8" stroke-width="2"/>
+        <text x="150" y="190" fill="#F8FAFC" font-size="18" text-anchor="middle">演讲者的口述（听觉）</text>
+        <path d="M265 104 L460 135 M265 184 L460 145" stroke="#EF4444" stroke-width="3" stroke-dasharray="7 5"/>
+        <circle cx="520" cy="142" r="56" fill="rgba(239,68,68,0.16)" stroke="#EF4444" stroke-width="3"/>
+        <text x="520" y="137" fill="#EF4444" font-size="18" font-weight="800" text-anchor="middle">语言处理器</text>
+        <text x="520" y="162" fill="#FCA5A5" font-size="15" text-anchor="middle">相互阻塞！</text>
+        <path d="M582 142 L760 142" stroke="#475569" stroke-width="2"/>
+        <text x="780" y="149" fill="#64748B" font-size="20" font-weight="700">记忆留存 &lt; 10%</text>
+
+        <!-- Divider -->
+        <line x1="40" y1="225" x2="1060" y2="225" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+        <!-- Good Path -->
+        <text x="40" y="265" fill="#38BDF8" font-size="20" font-weight="700">正确：极简视觉 + 口语叙事 = 双通道并行</text>
+        <rect x="40" y="295" width="220" height="58" rx="6" fill="rgba(56,189,248,0.1)" stroke="#38BDF8" stroke-width="2"/>
+        <text x="150" y="330" fill="#F8FAFC" font-size="18" text-anchor="middle">1 张秒懂大图（视觉空间）</text>
+        <rect x="40" y="368" width="220" height="48" rx="6" fill="rgba(245,158,11,0.1)" stroke="#F59E0B" stroke-width="2"/>
+        <text x="150" y="398" fill="#F8FAFC" font-size="18" text-anchor="middle">你口中的故事（听觉语言）</text>
+        <path d="M265 324 L750 324" stroke="#38BDF8" stroke-width="3"/>
+        <path d="M265 392 L750 392" stroke="#F59E0B" stroke-width="3"/>
+        <text x="780" y="365" fill="#10B981" font-size="22" font-weight="900">双通道零冲突协同</text>
+      </svg>
+    </div>
+    <div class="foot-hint"><span>把“读文字”的权利彻底拿掉，只留给观众“看图”和“听你”</span><span>04 / 20</span></div>
+  </section>
+
+  <!-- S05: Iceberg Rule -->
+  <section class="slide" data-time="0:25" data-cue="所以第一条黄金法则叫减法，或者叫冰山法则：你在屏幕上的视觉内容，只应该占你真正要讲内容的 10%，剩下 90% 的细节、逻辑温度，都在你嘴上。">
+    <div class="meta-row">
+      <span class="kicker gold">RULE 01 · 减法与冰山法则</span>
+      <span>05 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">屏幕只放 <span class="amber">10% 视觉锚点</span>，把 90% 留给你的声音</h2>
+      <p class="subline">幻灯片不是演讲稿的备份，而是演讲的舞台布景——一页只讲一件事，字越少，事越大</p>
+    </div>
+    <div class="stage-body">
+      <div class="split-2">
+        <div style="text-align:center;">
+          <p class="hero-num amber">1 : 9</p>
+          <p style="font-size:1.35rem;font-weight:700;margin-top:0.8rem;">水面之上 10% · 水面之下 90%</p>
+          <p class="subline" style="max-width:100%;margin-top:0.8rem;">Patrick Winston（MIT）："Slides are not a teleprompter. Don't put too many words on the slide."</p>
+        </div>
+        <ul class="open-list">
+          <li><h3>单页字数警戒线</h3><p>除封面和核心引言外，单页尽量不超过 12–20 个汉字或 1 个大数字 + 1 张图。</p></li>
+          <li class="cyan-line"><h3>100% 为零基础观众设计</h3><p>不要考验台下人脑容量：把晦涩术语留在论文 PDF，上台只放直觉画面。</p></li>
+          <li><h3>留白不是“浪费”</h3><p>≥40% 的干净留白能像聚光灯一样，强行把目光锁死在唯一的要点上。</p></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-hint"><span>MIT Patrick Winston × Garr Reynolds Presentation Zen</span><span>05 / 20</span></div>
+  </section>
+
+  <!-- S06: AI Forensic Diagnosis #1 -->
+  <section class="slide" data-time="0:30" data-cue="那具体怎么一眼识别、亲手杀掉“AI 廉价感”？先看第一类绝症：公式和数字碰撞。大家看豆包 AI 生成的这页 3DGS：两行公式直接上下叠压，绿箭头劈头盖脸穿过小字，句号孤零零掉到参考文献行。">
+    <div class="meta-row">
+      <span class="kicker warn">AI-PPT AUTOPSY ① · 碰撞、重叠与卡片病</span>
+      <span>06 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">AI 死穴 ①：<span class="red">零视觉质检的物理碰撞</span>与圆角卡片堆砌</h2>
+      <p class="subline">左：Deck B 第 6 页公式叠压 + 箭头穿字 ｜ 右：Deck A 第 4 页数字溢出蓝框边缘</p>
+    </div>
+    <div class="stage-body">
+      <div class="split-2">
+        <div>
+          <img class="evidence-img" style="max-height:48vh;" src="../../03_visual_assets/ai_teardown/ai_deck_b_s06_formula_overlap.png" alt="Deck B Formula Overlap" />
+          <p class="caption"><span class="red" style="font-weight:700;">实拍缺陷（Deck B P6）：</span>`diag(s)，则：` 直接压住 `Σ = R S S^T R^T`；右侧简笔画文字压蓝线；底部句号撞进来源栏。</p>
+        </div>
+        <div>
+          <img class="evidence-img" style="max-height:48vh;" src="../../03_visual_assets/ai_teardown/ai_deck_a_s04_overflow.png" alt="Deck A Card Overflow" />
+          <p class="caption"><span class="red" style="font-weight:700;">实拍缺陷（Deck A P4）：</span>全屏塞满灰框卡片，右下角蓝框 `134 FPS` 直接撑破按钮右边界溢出。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>拒绝 AI 模板：凡用圆角灰框分组、标题画下划线的，一律重做</span><span>06 / 20</span></div>
+  </section>
+
+  <!-- S07: AI Forensic Diagnosis #2 -->
+  <section class="slide" data-time="0:30" data-cue="再看第二类低级硬伤：封面未删的“（待填写）”占位符、结尾刺眼的“豆包 AI 生成”水印，以及左边思政 PPT 里某张方图被强行拉长 587% 却没人看过一眼。每次提交或上台前不做全量导出检查，就是把半成品端上桌。">
+    <div class="meta-row">
+      <span class="kicker warn">AI-PPT AUTOPSY ② · 水印、占位符与 587% 畸变</span>
+      <span>07 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">AI 死穴 ②：<span class="red">待填写占位符、水印残留</span>与 587% 图片拉伸</h2>
+      <p class="subline">Deck B 首页遗留「（待填写）」与噪点背景；Deck B 末页遗留「豆包 AI 生成」；Deck C 第 4 页 Picture 15 拉伸 587%</p>
+    </div>
+    <div class="stage-body">
+      <div class="split-2">
+        <div>
+          <img class="evidence-img" style="max-height:48vh;" src="../../03_visual_assets/ai_teardown/ai_deck_b_s01_placeholders.png" alt="Deck B Placeholders" />
+          <p class="caption"><span class="red" style="font-weight:700;">Deck B P1 封面：</span>高亮荧光球吞掉白字对比度，且赫然写着「汇报人：（待填写） 单位：（待填写）」。</p>
+        </div>
+        <div>
+          <img class="evidence-img" style="max-height:48vh;" src="../../03_visual_assets/ai_teardown/ai_deck_b_s14_watermark.png" alt="Deck B Watermark" />
+          <p class="caption"><span class="red" style="font-weight:700;">Deck B P14 结尾：</span>废话「谢谢聆听」+ 右下角直接留下「豆包 AI 生成」大字水印，专业感归零。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>交付前铁律：导出逐页 PNG 肉眼过检 + 自动化 issues 清零</span><span>07 / 20</span></div>
+  </section>
+
+  <!-- S08: Cross-Domain Contrast #1 — Academic Oral (Interactive Before/After) -->
+  <section class="slide" data-time="0:45" data-cue="好了，看完反面案例，我们现场重构三大最常见的中国演讲战场！第一个战场：学术顶会与组会 Oral。点一下切换看对比：左边是 AI 做的 3DGS，3 个大字压单位、文字出框、还没渲染图；右边是我们重构后的 SIGGRAPH Oral 级单图——一句话结论作标题，1 张对数倍速图直接把 2200 倍速差拍在脸上。">
+    <div class="meta-row">
+      <span class="kicker cyan">CASE REDESIGN ① · 学术顶会 & 组会重构（3DGS）</span>
+      <span>08 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">跨界重构 ① · 学术汇报：用<span class="cyan">断言标题 + 单焦点大图</span>干掉卡片墙</h2>
+    </div>
+    <div class="stage-body">
+      <div class="compare-stage">
+        <div class="compare-bar">
+          <div class="btn-row">
+            <button class="btn red-active" id="btn3dgsBefore" onclick="toggleCompare('3dgs', 'before')">BEFORE：AI 卡片撞字原版</button>
+            <button class="btn" id="btn3dgsAfter" onclick="toggleCompare('3dgs', 'after')">AFTER：顶会 Assertion-Evidence 重构版</button>
+          </div>
+          <span class="muted" style="font-size:0.9rem;">注：我们已在 V2 版本中将整套 3DGS 重构为 10 页 0 错误原生 `.pptx`</span>
+        </div>
+        <div class="compare-view">
+          <div class="compare-panel show" id="panel-3dgs-before">
+            <img class="evidence-img" style="max-height:48vh;max-width:64%;" src="../../03_visual_assets/ai_teardown/ai_deck_a_s12_card_breakout.png" alt="3DGS AI Before" />
+            <div style="max-width:30%;">
+              <p class="red mono" style="font-weight:700;margin-bottom:0.6rem;">诊断：认知过载 + 布局崩溃</p>
+              <p style="color:var(--muted);line-height:1.65;">同一页塞 3 张 KPI 卡片 + 1 张小折线图 + 右侧密集数据 + 底部蓝色结论胶囊，文字刺出右侧框外。</p>
+            </div>
+          </div>
+          <div class="compare-panel" id="panel-3dgs-after">
+            <svg viewBox="0 0 820 380" style="width:62%;max-height:48vh;background:#FAFBFD;border-radius:6px;padding:12px;">
+              <text x="36" y="46" fill="#0F172A" font-size="23" font-weight="800">3DGS 在同等画质下实现 2,200× 实时渲染加速</text>
+              <text x="36" y="76" fill="#64748B" font-size="14">Mip-NeRF 360 数据集 @ 1080p（单张 A6000，推理帧率对数尺度对比）</text>
+              <line x1="36" y1="92" x2="784" y2="92" stroke="#E2E8F0" stroke-width="1"/>
+              <!-- Bars (No gridlines, No boxes!) -->
+              <text x="190" y="152" fill="#64748B" font-size="16" text-anchor="end">Mip-NeRF 360</text>
+              <rect x="210" y="132" width="14" height="28" rx="3" fill="#CBD5E1"/>
+              <text x="234" y="152" fill="#64748B" font-size="16" font-weight="700">0.06 FPS（16 秒/帧）</text>
+
+              <text x="190" y="222" fill="#64748B" font-size="16" text-anchor="end">Instant-NGP</text>
+              <rect x="210" y="202" width="135" height="28" rx="3" fill="#94A3B8"/>
+              <text x="355" y="222" fill="#64748B" font-size="16" font-weight="700">9.4 FPS</text>
+
+              <text x="190" y="294" fill="#1D4ED8" font-size="18" font-weight="900" text-anchor="end">3DGS（本文）</text>
+              <rect x="210" y="270" width="430" height="36" rx="4" fill="#1D4ED8"/>
+              <text x="652" y="295" fill="#1D4ED8" font-size="22" font-weight="900">134 FPS（2,200×）</text>
+              <text x="36" y="352" fill="#64748B" font-size="13">零卡片边框 · 零底部胶囊 · 单页仅传递一个核心数量级突破</text>
+            </svg>
+            <div style="max-width:30%;">
+              <p class="cyan mono" style="font-weight:700;margin-bottom:0.6rem;">重构后：3 秒即懂</p>
+              <p style="color:var(--muted);line-height:1.65;">标题本身就是完整结论句；删掉全部卡片与表格；基线全退灰，仅高亮 134 FPS 与 2,200× 差距。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>Michael Alley Assertion-Evidence × 科研顶会 Oral 标准</span><span>08 / 20</span></div>
+  </section>
+
+  <!-- S09: Cross-Domain Contrast #2 — Competition & Tech Keynotes -->
+  <section class="slide" data-time="0:35" data-cue="第二个战场是“互联网+ / 挑战杯”双创大赛和科技发布会。普通学生团队一上来就贴满 20 张专利证书拼图、学院大 Logo 和技术参数表，投资人评委看了直接走神。而国金项目和雷军发布会怎么做？单页一个刺眼痛点数字（比如每年 54.4 万心源性猝死），再用一张象限散点图降维说明护城河。">
+    <div class="meta-row">
+      <span class="kicker gold">CASE REDESIGN ② · 双创国金路演 × 中文科技发布会</span>
+      <span>09 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">跨界重构 ② · 大赛路演：去“证书拼贴墙”，学<span class="amber">雷军锚点法</span></h2>
+      <p class="subline">综合“互联网+ / 挑战杯”国金评委视角 + YC Pitch 10 页铁律 + 雷军发布会大字报美学</p>
+    </div>
+    <div class="stage-body">
+      <div class="split-2">
+        <ul class="open-list">
+          <li class="red-line"><h3>学生气 / 败诉点 ❌</h3><p>· 首屏放 6 个学院 Logo 占半壁江山<br>· 第 7 页塞满 18 张模糊软著/专利截图叠罗汉<br>· “本研究首次提出……”学术长句，不见商业闭环</p></li>
+          <li><h3>雷军锚点 + 国金胜负手 ✅</h3><p>· 痛点单数字暴击：<strong>54.4 万</strong>（87% 发生在院外）<br>· 竞品对比弃表格，改用 <strong>2×2 象限图</strong>独占右上角<br>· 详细成本与论文表格全藏入 `Slide 11+` 问答备份页</p></li>
+        </ul>
+        <div style="text-align:center;">
+          <p class="hero-num amber" style="font-size:clamp(4rem,8vw,6.8rem);">54.4 万</p>
+          <p style="font-size:1.35rem;font-weight:700;margin-top:0.6rem;">87% 发生在医院之外 · 黄金抢救窗仅 4 分钟</p>
+          <p class="subline" style="max-width:100%;margin-top:0.8rem;">（V4 范本已将全套 10 页国金暗场 Morph 路演做成原生 `.pptx`）</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>用大白话立锚点，把 50% 时间重砸在技术壁垒与真实落地</span><span>09 / 20</span></div>
+  </section>
+
+  <!-- S10: Cross-Domain Contrast #3 — Civic Storytelling (Interactive Before/After) -->
+  <section class="slide" data-time="0:45" data-cue="第三个战场最容易让人尴尬：高校课程思政或《我的专业我的国》。大家看 Deck C 这张 AI 做的原图——三块米色方框配小红图标，最底下再强贴一条红色口号横幅。台下同学看一眼就知道在喊口号。怎么重构？学柴静，用微观技术切口讲人话：讲 2011 年除夕 12306 崩在并发锁上，讲天问一号降落火星恐怖 7 分钟里零容错的代码底线。">
+    <div class="meta-row">
+      <span class="kicker warn">CASE REDESIGN ③ · 课程思政 / 公共价值重构</span>
+      <span>10 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">跨界重构 ③ · 思政演讲：用<span class="amber">微观代码故事</span>取代“四宫格红口号”</h2>
+    </div>
+    <div class="stage-body">
+      <div class="compare-stage">
+        <div class="compare-bar">
+          <div class="btn-row">
+            <button class="btn red-active" id="btnCivicBefore" onclick="toggleCompare('civic', 'before')">BEFORE：Deck C 米色卡片 + 口号条</button>
+            <button class="btn" id="btnCivicAfter" onclick="toggleCompare('civic', 'after')">AFTER：人文纪录片风（微观代码 → 大国工程）</button>
+          </div>
+          <span class="muted" style="font-size:0.9rem;">注：我们已在 V3 版本中用 `frontend-slides` 彻底重构为 10 页电影网页版</span>
+        </div>
+        <div class="compare-view">
+          <div class="compare-panel show" id="panel-civic-before">
+            <img class="evidence-img" style="max-height:48vh;max-width:62%;" src="../../03_visual_assets/ai_teardown/ai_deck_c_s07_slogan_cards.png" alt="Deck C Slogan Cards" />
+            <div style="max-width:30%;">
+              <p class="red mono" style="font-weight:700;margin-bottom:0.6rem;">死穴：有口号，无真人</p>
+              <p style="color:var(--muted);line-height:1.65;">千篇一律的红盾牌、机器手小图标 + 三条概念套话 + 底部红胶囊。没有一个真实事件、没有一个具体的 Bug。</p>
+            </div>
+          </div>
+          <div class="compare-panel" id="panel-civic-after">
+            <div style="width:62%;max-height:48vh;background:#F7F4EE;color:#18181B;border-radius:6px;padding:2.6rem 3rem;display:flex;flex-direction:column;justify-content:space-between;">
+              <span style="color:#B91C1C;font-size:0.85rem;font-weight:800;letter-spacing:0.18em;">CASE STUDY · 2011 — 2024</span>
+              <div>
+                <h3 class="serif" style="font-size:2.3rem;font-weight:900;line-height:1.25;">当数亿人回家的车票，<br>卡在了一行并发锁上。</h3>
+                <p style="color:#52525B;font-size:1.05rem;line-height:1.65;margin-top:1rem;">中国工程师重构分布式事务，把冰冷的 QPS 吞吐指标，写在了亿万普通人的团圆路上。</p>
+              </div>
+              <span style="color:#71717A;font-size:0.85rem;">宣纸底色 · 零圆角卡片 · 用真实工程现场逼出共鸣</span>
+            </div>
+            <div style="max-width:30%;">
+              <p class="cyan mono" style="font-weight:700;margin-bottom:0.6rem;">重构后：以小见大</p>
+              <p style="color:var(--muted);line-height:1.65;">不靠红黄渐变与口号强迫感动，而是用 12306 高并发、天问一号零容错测试把“家国情怀”落回工程伦理。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>用细节逼出共鸣，而不是用红框口号要求共鸣</span><span>10 / 20</span></div>
+  </section>
+
+  <!-- S11: Kill Outline & Thank You -> Sparkline Structure -->
+  <section class="slide" data-time="0:30" data-cue="说完三大场景，我们回到结构铁律。统计前面那 3 份 AI PPT，平均有 25% 的篇幅是“目录页”和“谢谢聆听”。真正的高手直接删掉这两页：第一页进痛点，最后一页停在三条可带走的核心贡献。整场 10 分钟只靠一根“现实 vs 理想”的心跳线往前推。">
+    <div class="meta-row">
+      <span class="kicker">RULE 02 · 结构革命</span>
+      <span>11 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">废掉「目录」与「谢谢聆听」，改用<span class="cyan">现实 vs 理想</span>张力弧</h2>
+      <p class="subline">Nancy Duarte 演讲弧线：把 AI 废片砍掉 25%，每一次转折都在现实痛点与新解法之间制造落差</p>
+    </div>
+    <div class="stage-body">
+      <svg viewBox="0 0 1060 320" style="width:100%;max-width:1000px;">
+        <line x1="60" y1="220" x2="1000" y2="220" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <text x="60" y="250" fill="#64748B" font-size="16">现状（What Is：AI 烂片 / 痛点卡点）</text>
+        <line x1="60" y1="80" x2="1000" y2="80" stroke="rgba(56,189,248,0.3)" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <text x="60" y="60" fill="#38BDF8" font-size="16">可能（What Could Be：优雅解法 / 震撼结果）</text>
+        <!-- Wave Path -->
+        <path d="M 60 220 C 160 220, 180 80, 290 80 C 390 80, 410 220, 520 220 C 620 220, 650 80, 760 80 C 850 80, 880 180, 980 50" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="60" cy="220" r="8" fill="#EF4444"/>
+        <circle cx="290" cy="80" r="8" fill="#38BDF8"/>
+        <circle cx="520" cy="220" r="8" fill="#EF4444"/>
+        <circle cx="760" cy="80" r="8" fill="#38BDF8"/>
+        <circle cx="980" cy="50" r="11" fill="#10B981"/>
+        <text x="975" y="30" fill="#10B981" font-size="17" font-weight="800" text-anchor="end">终局高潮：行动号召（非谢谢）</text>
+      </svg>
+    </div>
+    <div class="foot-hint"><span>开场 60 秒抛钩子 · 收尾留在最重要的一屏</span><span>11 / 20</span></div>
+  </section>
+
+  <!-- S12: Assertion-Evidence Headlines -->
+  <section class="slide" data-time="0:25" data-cue="怎么让观众翻一页就懂一页？用 Assertion-Evidence（断言-证据）法。永远别写“实验结果”这种名词短语当标题，把标题写成一句完整的结论句子——哪怕台下人走神只瞥一眼，也能带走核心观点。">
+    <div class="meta-row">
+      <span class="kicker">RULE 03 · 断言标题革命</span>
+      <span>12 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">把「主题词」标题，改成<span class="amber">一句话核心结论</span></h2>
+      <p class="subline">Michael Alley（宾夕法尼亚州立大学）：主标题 = 一句话完整断言（Assertion）；下方 = 纯视觉证据（Evidence）</p>
+    </div>
+    <div class="stage-body">
+      <div class="split-2">
+        <div style="border-left:3px solid var(--red);padding-left:1.8rem;">
+          <p class="red mono" style="font-weight:700;margin-bottom:0.8rem;">名词短语（无效路牌 ❌）</p>
+          <p style="font-size:2rem;font-weight:800;color:var(--dim);margin-bottom:1.2rem;">「三、性能对比与实验结果」</p>
+          <p style="font-size:2rem;font-weight:800;color:var(--dim);">「02 · 软件工程产业规模」</p>
+        </div>
+        <div style="border-left:3px solid var(--cyan);padding-left:1.8rem;">
+          <p class="cyan mono" style="font-weight:700;margin-bottom:0.8rem;">断言句子（结论先行 ✅）</p>
+          <p style="font-size:2rem;font-weight:800;margin-bottom:1.2rem;">「3DGS 以同等画质实现 <span class="cyan">2,200×</span> 实时提速」</p>
+          <p style="font-size:2rem;font-weight:800;">「软件业务十年破 <span class="amber">13.7 万亿</span>，成数字底座」</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>检验标准：把每页标题串联起来，就是一份完整演讲大纲</span><span>12 / 20</span></div>
+  </section>
+
+  <!-- S13: Live 1->4 Visual Surgery on Deck C 92190 Chart -->
+  <section class="slide" data-time="0:40" data-cue="现在看最爽的图表外科手术。这是前面思政 Deck C 第 4 页那个原始软件导出柱状图：数字写着“92190”、满屏灰色网格线、全部同色柱子。现在按 1、2、3、4，看看四步怎么让一张破图变成顶刊级高光视觉。">
+    <div class="meta-row">
+      <span class="kicker cyan">LIVE SURGERY · 1 → 4 图表去噪手术台</span>
+      <span>13 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline" id="surgeryTitle">第 1 步（原罪）：<span class="red">密网格 + 原始 92190 数字 + 无焦点</span></h2>
+      <p class="subline">基于真实反面样本 Deck C 第 4 页重构 · 点击按钮或按键盘 <span class="mono cyan">1 / 2 / 3 / 4</span> 逐步解剖</p>
+    </div>
+    <div class="stage-body">
+      <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:1.1rem;">
+        <div class="btn-row">
+          <button class="btn red-active" id="sBtn1" onclick="setSurgery(1)">1. 原始 Excel 默认图</button>
+          <button class="btn" id="sBtn2" onclick="setSurgery(2)">2. 砍掉网格线与边框</button>
+          <button class="btn" id="sBtn3" onclick="setSurgery(3)">3. 单位清洗（亿元→万亿）</button>
+          <button class="btn" id="sBtn4" onclick="setSurgery(4)">4. 背景退灰，高亮唯一主角</button>
+        </div>
+        <svg class="surgery-chart" viewBox="0 0 920 330">
+          <!-- Frame & Grid (visible step 1) -->
+          <rect id="sgFrame" class="frame-box" x="180" y="30" width="520" height="235"/>
+          <g id="sgGrid">
+            <line class="grid-line" x1="284" y1="30" x2="284" y2="265"/>
+            <line class="grid-line" x1="388" y1="30" x2="388" y2="265"/>
+            <line class="grid-line" x1="492" y1="30" x2="492" y2="265"/>
+            <line class="grid-line" x1="596" y1="30" x2="596" y2="265"/>
+            <text x="180" y="290" fill="#64748B" font-size="13" text-anchor="middle">0</text>
+            <text x="284" y="290" fill="#64748B" font-size="13" text-anchor="middle">20000</text>
+            <text x="388" y="290" fill="#64748B" font-size="13" text-anchor="middle">40000</text>
+            <text x="492" y="290" fill="#64748B" font-size="13" text-anchor="middle">60000</text>
+            <text x="596" y="290" fill="#64748B" font-size="13" text-anchor="middle">80000</text>
+            <text x="700" y="290" fill="#64748B" font-size="13" text-anchor="middle">100000 (亿元)</text>
+          </g>
+
+          <!-- 4 Bars -->
+          <text x="165" y="72" fill="#E2E8F0" font-size="17" font-weight="700" text-anchor="end">信息技术服务</text>
+          <rect id="bar1" class="bar-rect" x="180" y="48" width="479" height="34" rx="3" fill="#991B1B"/>
+          <text id="lbl1" x="672" y="72" fill="#F8FAFC" font-size="18" font-weight="800">92190</text>
+
+          <text x="165" y="130" fill="#94A3B8" font-size="16" text-anchor="end">软件产品</text>
+          <rect id="bar2" class="bar-rect" x="180" y="106" width="158" height="34" rx="3" fill="#991B1B"/>
+          <text id="lbl2" x="350" y="130" fill="#94A3B8" font-size="16">30417</text>
+
+          <text x="165" y="188" fill="#94A3B8" font-size="16" text-anchor="end">嵌入式系统</text>
+          <rect id="bar3" class="bar-rect" x="180" y="164" width="64" height="34" rx="3" fill="#991B1B"/>
+          <text id="lbl3" x="256" y="188" fill="#94A3B8" font-size="16">12379</text>
+
+          <text x="165" y="246" fill="#94A3B8" font-size="16" text-anchor="end">信息安全</text>
+          <rect id="bar4" class="bar-rect" x="180" y="222" width="12" height="34" rx="3" fill="#991B1B"/>
+          <text id="lbl4" x="204" y="246" fill="#94A3B8" font-size="16">2290</text>
+        </svg>
+      </div>
+    </div>
+    <div class="foot-hint"><span>减法不仅是少字，更是删光一切不承载结论的墨水（Data-Ink Ratio）</span><span>13 / 20</span></div>
+  </section>
+
+  <!-- S14: Speak to Beginners (Analogy + Personal Fuse + Example First) -->
+  <section class="slide" data-time="0:35" data-cue="视觉清爽了，嘴上怎么讲才能让完全外行的评委一听就懂？三条跨界绝招：雷军和罗永浩靠生活类比翻译参数，柴静用一个个人引信把宏观问题拉到每个人身边，微软科学家 Peyton Jones 则是先给具体小例子，最后再丢出公式。">
+    <div class="meta-row">
+      <span class="kicker gold">DELIVERY CRAFT · 把外行当成朋友</span>
+      <span>14 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">如何把最硬核的技术，讲得<span class="amber">外行一听就上头</span>？</h2>
+      <p class="subline">永远别预设观众读过你的论文或行业报告——用类比降维，用个体引信点火</p>
+    </div>
+    <div class="stage-body">
+      <div class="stat-row" style="border-top:none;padding-top:0;">
+        <div>
+          <p class="cyan mono" style="font-weight:800;margin-bottom:0.6rem;">01 · 生活类比（罗永浩 / 雷军）</p>
+          <h3 style="font-size:1.55rem;font-weight:800;margin-bottom:0.7rem;">陌生技术 = 熟知痛点</h3>
+          <p style="color:var(--muted);line-height:1.65;">别念“协方差矩阵各向异性”；说“就像用一团团可拉长旋转的彩雾拼出 3D 世界”。</p>
+        </div>
+        <div>
+          <p class="amber mono" style="font-weight:800;margin-bottom:0.6rem;">02 · 个人引信（柴静）</p>
+          <h3 style="font-size:1.55rem;font-weight:800;margin-bottom:0.7rem;">宏观数据绑定私人呼吸</h3>
+          <p style="color:var(--muted);line-height:1.65;">不空谈“软件强国”；先讲除夕夜 12306 崩溃时买不到票的人，再讲千亿并发。</p>
+        </div>
+        <div>
+          <p class="green mono" style="font-weight:800;margin-bottom:0.6rem;">03 · 先给例子（Peyton Jones）</p>
+          <h3 style="font-size:1.55rem;font-weight:800;margin-bottom:0.7rem;">Example Before General</h3>
+          <p style="color:var(--muted);line-height:1.65;">不要一上来甩通用定理。先跑一个极简 `N=1` 小例子，再亮出完整符号框架。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>“The goal is not to impress them with how clever you are.”</span><span>14 / 20</span></div>
+  </section>
+
+  <!-- S15: Beyond PPT Arsenal (4 Versions Matrix) -->
+  <section class="slide" data-time="0:30" data-cue="而且谁规定演示只能用一种工具？今天我们同时交付了四套完全不同主题和形式的标杆示范，各自打各自最擅长的仗。">
+    <div class="meta-row">
+      <span class="kicker cyan">BEYOND POWERPOINT · 工具与形式矩阵</span>
+      <span>15 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">跳出传统 PPT：根据场景精准匹配<span class="cyan">最锋利的媒介</span></h2>
+      <p class="subline">本次交付的 4 个版本各自拥有独立主题、美学风格与最佳媒介——绝非同内容套壳</p>
+    </div>
+    <div class="stage-body">
+      <div style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:1.8rem;">
+        <div style="border-top:3px solid var(--cyan);padding-top:1.1rem;">
+          <p class="cyan mono" style="font-size:0.85rem;font-weight:700;">V1 · 本套交互网页</p>
+          <h3 style="font-size:1.25rem;margin:0.5rem 0;">主讲课交互画布</h3>
+          <p style="color:var(--muted);font-size:0.95rem;line-height:1.6;">20 页 HTML：内嵌 3 秒挑战、1→4 手术台、真假切片对照与 10 分钟 HUD 计时器。</p>
+        </div>
+        <div style="border-top:3px solid #60A5FA;padding-top:1.1rem;">
+          <p style="color:#60A5FA;font-weight:700;font-size:0.85rem;" class="mono">V2 · 学术亮底 .pptx</p>
+          <h3 style="font-size:1.25rem;margin:0.5rem 0;">3DGS 顶会 Oral 重构</h3>
+          <p style="color:var(--muted);font-size:0.95rem;line-height:1.6;">10 页 SIGGRAPH 级原生 `.pptx`：彻底救活 AI 版 3DGS（0 溢出 / 0 表格 / 断言证据）。</p>
+        </div>
+        <div style="border-top:3px solid #F87171;padding-top:1.1rem;">
+          <p style="color:#F87171;font-weight:700;font-size:0.85rem;" class="mono">V3 · frontend-slides</p>
+          <h3 style="font-size:1.25rem;margin:0.5rem 0;">思政电影叙事网页</h3>
+          <p style="color:var(--muted);font-size:0.95rem;line-height:1.6;">10 页重构《我的专业我的国》：宣纸人文质感 + 按 `E` 在线改字，告别红黄卡片。</p>
+        </div>
+        <div style="border-top:3px solid var(--amber);padding-top:1.1rem;">
+          <p class="amber mono" style="font-size:0.85rem;font-weight:700;">V4 · Morph 平滑 .pptx</p>
+          <h3 style="font-size:1.25rem;margin:0.5rem 0;">双创国金暗场路演</h3>
+          <p style="color:var(--muted);font-size:0.95rem;line-height:1.6;">10 页 `PulseGuard AI` 心脏预警路演：单大数字 + 象限壁垒 + Morph 跨页平滑。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>形式永远服务于说服力：会场强制交 .pptx 用 Morph/AE；自主投屏用 Web 交互</span><span>15 / 20</span></div>
+  </section>
+
+  <!-- S16: Stage Law #1 - Kill the Laser Pointer -->
+  <section class="slide" data-time="0:20" data-cue="页面做好了，上台还有两条生死细节。第一：扔掉激光笔。红点只会抖得像蚊子，迫使你转身背对观众。把高亮色直接做进画面里，手自然一引，眼睛永远看观众。">
+    <div class="meta-row">
+      <span class="kicker">STAGE PRESENCE ① · 镜头感与视线控制</span>
+      <span>16 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">把激光笔放进口袋：用<span class="amber">视觉高亮</span>代替抖动红点</h2>
+    </div>
+    <div class="stage-body">
+      <div class="split-2">
+        <div style="text-align:center;">
+          <svg viewBox="0 0 320 220" style="width:280px;">
+            <circle cx="160" cy="110" r="82" fill="none" stroke="rgba(239,68,68,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+            <line x1="85" y1="35" x2="235" y2="185" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="160" cy="110" r="9" fill="#EF4444"/>
+            <text x="160" y="212" fill="#94A3B8" font-size="14" text-anchor="middle">禁止转身用抖动红点找重点</text>
+          </svg>
+        </div>
+        <ul class="open-list">
+          <li><h3>版面自带焦点</h3><p>如果一张图非得你拿着红点圈半天才能看清，说明这张图对比度设计失败。</p></li>
+          <li class="cyan-line"><h3>90% 视线留在台下</h3><p>不要对着投影仪屏幕讲课。盯着第一排、中间排和后排的眼睛说人话。</p></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-hint"><span>MIT Winston · ETH Markus Püschel 共同忠告</span><span>16 / 20</span></div>
+  </section>
+
+  <!-- S17: Stage Law #2 - 2-Second Silence Pulse -->
+  <section class="slide" data-time="0:25" data-cue="第二条上台细节：留住 2 秒的黄金沉默。讲完最重的那句话，或者刚刚翻到一个颠覆直觉的数字——闭嘴 2 秒（触发光环），让信息沉入观众大脑，而不是像背课文一样一口气喘不过来。">
+    <div class="meta-row">
+      <span class="kicker cyan">STAGE PRESENCE ② · 2 秒沉默脉冲实验</span>
+      <span>17 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">抛出核心结论后，<span class="cyan">故意停顿 2.0 秒</span></h2>
+      <p class="subline">业余选手害怕冷场于是塞满“那个、然后”；高手利用沉默制造情绪回声</p>
+    </div>
+    <div class="stage-body">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1.4rem;">
+        <div class="pulse-ring" id="pulseRing" onclick="triggerPulse()">
+          <div style="text-align:center;">
+            <span class="mono cyan" style="font-size:2.8rem;font-weight:900;">2.0s</span>
+            <p style="font-size:0.85rem;color:var(--muted);margin-top:0.2rem;">点击触发呼吸停顿</p>
+          </div>
+        </div>
+        <p class="subline" style="text-align:center;max-width:640px;">在 10 分钟演讲中，预留 4–5 个刻意停顿：痛点抛出后、数据反转后、全篇收尾前。</p>
+      </div>
+    </div>
+    <div class="foot-hint"><span>150 字/分钟的克制语速 ≈ 10 分钟共 ~1,500 字</span><span>17 / 20</span></div>
+  </section>
+
+  <!-- S18: 10-Min Pacing Map -->
+  <section class="slide" data-time="0:20" data-cue="把这 10 分钟拆到时间轴上：前 1 分钟立下痛点钩子，中间 4 分钟讲清双通道底层和 AI 排雷，再用 3 分半拿学术、路演、思政三个真案例拉满说服力，最后 1 分半留给台风和收尾。节奏有疏有密。">
+    <div class="meta-row">
+      <span class="kicker">TIME ARCHITECTURE · 10 分钟节奏图谱</span>
+      <span>18 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">10 分钟黄金配速：重在<span class="amber">诊断与案例重构</span>，轻在概念铺垫</h2>
+    </div>
+    <div class="stage-body">
+      <div style="width:100%;display:flex;flex-direction:column;gap:2rem;">
+        <div class="timeline-bar">
+          <div class="t-seg" style="background:rgba(239,68,68,0.22);border-left:4px solid var(--red);">
+            <span class="mono" style="font-size:1.1rem;">0:00–1:00</span><span style="font-size:0.85rem;color:var(--muted);">痛点抓手</span>
+          </div>
+          <div class="t-seg" style="background:rgba(56,189,248,0.18);border-left:4px solid var(--cyan);">
+            <span class="mono" style="font-size:1.1rem;">1:00–5:00 · 黄金诊断段</span><span style="font-size:0.85rem;color:var(--muted);">3 秒挑战 + 科学原理 + AI 八大死穴拆解</span>
+          </div>
+          <div class="t-seg" style="background:rgba(245,158,11,0.2);border-left:4px solid var(--amber);">
+            <span class="mono" style="font-size:1.1rem;">5:00–8:30 · 跨界正反实战</span><span style="font-size:0.85rem;color:var(--muted);">学术 3DGS + 双创国金 + 思政故事重构</span>
+          </div>
+          <div class="t-seg" style="background:rgba(16,185,129,0.2);border-left:4px solid var(--green);">
+            <span class="mono" style="font-size:1.1rem;">8:30–10:00</span><span style="font-size:0.85rem;color:var(--muted);">台风与收尾</span>
+          </div>
+        </div>
+        <p class="subline" style="max-width:100%;">提示：无论总时间是 5 分钟、10 分钟还是 20 分钟，开场前 10% 必须立钩子，最后 1 分钟绝不仓促赶着翻过贡献页。</p>
+      </div>
+    </div>
+    <div class="foot-hint"><span>附带完整逐字讲稿与单页讲台提示卡</span><span>18 / 20</span></div>
+  </section>
+
+  <!-- S19: 5-Second Anti-AI Checklist -->
+  <section class="slide" data-time="0:20" data-cue="以后大家每次做完任何演示，上台前花 5 秒做这五项极简自检，就能淘汰掉 90% 的 AI 廉价感。">
+    <div class="meta-row">
+      <span class="kicker gold">PRE-FLIGHT AUDIT · 5 秒反 AI 自检清单</span>
+      <span>19 / 20</span>
+    </div>
+    <div>
+      <h2 class="headline">上台前 5 秒自检：如何确保别人<span class="amber">看不出是传统 PPT</span>？</h2>
+    </div>
+    <div class="stage-body">
+      <div style="width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;">
+        <div style="border-top:2px solid var(--red);padding-top:1rem;"><p class="mono red" style="font-weight:800;">01</p><h3 style="margin:0.5rem 0;">清零框线</h3><p style="color:var(--muted);font-size:0.92rem;line-height:1.55;">删光圆角灰框、标题下划线、底部总结胶囊条。</p></div>
+        <div style="border-top:2px solid var(--amber);padding-top:1rem;"><p class="mono amber" style="font-weight:800;">02</p><h3 style="margin:0.5rem 0;">删废页</h3><p style="color:var(--muted);font-size:0.92rem;line-height:1.55;">砍掉“目录”和“谢谢”，每页只承载 1 个观点。</p></div>
+        <div style="border-top:2px solid var(--cyan);padding-top:1rem;"><p class="mono cyan" style="font-weight:800;">03</p><h3 style="margin:0.5rem 0;">换大图</h3><p style="color:var(--muted);font-size:0.92rem;line-height:1.55;">把密集表格和高密度 bullet 全换成 1 张自解释图。</p></div>
+        <div style="border-top:2px solid var(--green);padding-top:1rem;"><p class="mono green" style="font-weight:800;">04</p><h3 style="margin:0.5rem 0;">留白 ≥40%</h3><p style="color:var(--muted);font-size:0.92rem;line-height:1.55;">宁可多翻一页，也绝不把一页塞到需要降字号。</p></div>
+        <div style="border-top:2px solid #A78BFA;padding-top:1rem;"><p class="mono" style="color:#A78BFA;font-weight:800;">05</p><h3 style="margin:0.5rem 0;">导图审片</h3><p style="color:var(--muted);font-size:0.92rem;line-height:1.55;">全量导出 PNG 检查：0 撞字、0 拉伸、0 占位符。</p></div>
+      </div>
+    </div>
+    <div class="foot-hint"><span>Skill 已沉淀至 `~/.agents/skills/presentation-master`</span><span>19 / 20</span></div>
+  </section>
+
+  <!-- S20: Closing Anchor (NO Thank You!) -->
+  <section class="slide" data-time="0:25" data-cue="（2 秒停顿）所以记住这三件事：少即是多，图胜于表，先讲人话再讲理论。最后一页不写谢谢聆听——我把这三条留在大屏幕上。谢谢大家，现在欢迎提问和拍砖。">
+    <div class="meta-row">
+      <span class="kicker cyan">TAKEAWAY &amp; DISCUSSION · 非“谢谢聆听”终局</span>
+      <span>20 / 20</span>
+    </div>
+    <div class="stage-body">
+      <div style="width:100%;max-width:1220px;">
+        <p class="cyan mono" style="font-weight:700;letter-spacing:0.16em;margin-bottom:1.4rem;">带走这三条，其余全忘掉</p>
+        <div style="display:flex;flex-direction:column;gap:1.8rem;">
+          <h2 style="font-size:clamp(1.75rem,2.75vw,2.65rem);font-weight:900;">1. 屏幕减到 <span class="amber">10%</span> —— 别让观众默读抢走你的声音</h2>
+          <h2 style="font-size:clamp(1.75rem,2.75vw,2.65rem);font-weight:900;">2. 用<span class="cyan">真实大图与高光对比</span>，杀光表格、卡片与口号</h2>
+          <h2 style="font-size:clamp(1.75rem,2.75vw,2.65rem);font-weight:900;">3. 先给生活直觉，再给理论 —— <span class="green">1 页只讲 1 件事</span></h2>
+        </div>
+        <p class="subline" style="margin-top:2.6rem;max-width:100%;">Q&amp;A · 欢迎挑战：你手头哪一页最头疼的 PPT，现在就可以拿出来一起动手术？</p>
+      </div>
+    </div>
+    <div class="foot-hint">
+      <span>刻意不用 “Thank You” 结束 · 让核心结论在 Q&amp;A 期间继续停留视野</span>
+      <span>THE END</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- Presenter HUD (Press P) -->
+<aside class="hud" id="hud">
+  <div class="hud-top">
+    <span id="hudSlideNum">SLIDE 01 / 20</span>
+    <span id="hudClock">10:00 · RUNNING</span>
+  </div>
+  <p class="hud-cue" id="hudCue"></p>
+</aside>
+
+<!-- Minimal Nav -->
+<div class="nav-controls">
+  <button class="nav-btn" onclick="go(-1)">←</button>
+  <span id="pageLabel">01 / 20</span>
+  <button class="nav-btn" onclick="go(1)">→</button>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const fill = document.getElementById('progressFill');
+const pageLabel = document.getElementById('pageLabel');
+const hud = document.getElementById('hud');
+const hudSlideNum = document.getElementById('hudSlideNum');
+const hudCue = document.getElementById('hudCue');
+const hudClock = document.getElementById('hudClock');
+
+let cur = 0;
+let secondsLeft = 600;
+let timerStarted = false;
+
+function show(idx) {
+  cur = Math.max(0, Math.min(slides.length - 1, idx));
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  const num = String(cur + 1).padStart(2, '0');
+  const tot = String(slides.length).padStart(2, '0');
+  fill.style.width = (((cur + 1) / slides.length) * 100) + '%';
+  pageLabel.textContent = `${num} / ${tot}`;
+  hudSlideNum.textContent = `SLIDE ${num} / ${tot} (${slides[cur].dataset.time})`;
+  hudCue.textContent = slides[cur].dataset.cue || '';
+}
+
+function go(delta) {
+  if (!timerStarted) { timerStarted = true; startClock(); }
+  show(cur + delta);
+}
+
+function startClock() {
+  setInterval(() => {
+    if (secondsLeft > 0) secondsLeft--;
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const s = String(secondsLeft % 60).padStart(2, '0');
+    hudClock.textContent = `${m}:${s} LEFT`;
+  }, 1000);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+  else if (e.key.toLowerCase() === 'p') { hud.classList.toggle('open'); }
+  else if (cur === 12 && ['1','2','3','4'].includes(e.key)) { setSurgery(Number(e.key)); }
+  else if (cur === 16 && e.key.toLowerCase() === 'b') { triggerPulse(); }
+});
+
+/* S02 Crime Gallery Switcher */
+const crimes = [
+  {
+    img: '../../03_visual_assets/ai_teardown/ai_deck_a_s12_card_breakout.png',
+    cap: '<span class="red" style="font-weight:700;">Deck A（3DGS 19 页 / 39 错）P12：</span>右边文字直接刺破卡片边框并冲出画布裁断（0.14 F...）',
+    notes: [
+      ['卡片成瘾 + 胶囊底栏', '每页用浅灰圆角框套死段落，再在最底端硬贴一条深蓝“判断：”胶囊。'],
+      ['0 张真实渲染图', '讲 SIGGRAPH 图形学论文整整 19 页，没有一张真实的 3D 重建画面。'],
+      ['废片占掉 31.6%', '目录页 + 4 张巨型“01–04”分隔页 + “谢谢聆听”，白白浪费 6 页。']
+    ]
+  },
+  {
+    img: '../../03_visual_assets/ai_teardown/ai_deck_b_s06_formula_overlap.png',
+    cap: '<span class="red" style="font-weight:700;">Deck B（豆包 3DGS 14 页 / 65 错）P6：</span>公式行与文本叠压、箭头字叠蓝线、句号跌落来源栏',
+    notes: [
+      ['占位符与水印双残留', '封面残留“汇报人：（待填写）”，末页留下“豆包 AI 生成”大水印。'],
+      ['65 处文本溢出', '全篇充斥长段落与简笔画椭圆，连核心公式都在页内打架重叠。'],
+      ['71 处底层 Schema 报错', '批注和主题 XML 结构残缺，毫无专业工程可复用性。']
+    ]
+  },
+  {
+    img: '../../03_visual_assets/ai_teardown/ai_deck_c_s04_raw_chart.png',
+    cap: '<span class="red" style="font-weight:700;">Deck C（思政 10 页 / 37 错）P4：</span>未清洗 `92190` 丑陋柱状图 + Picture 15 拉伸 587%',
+    notes: [
+      ['587% 图片畸变', '1:1 方图被强行拉成 6.87:1 长条，人物/图标彻底变形。'],
+      ['四宫格小红标 + 空口号', '连续 5 页复制相同米色方框与通用小图标，零故事主角。'],
+      ['〔姓名〕未填写', '套模板心态暴露无遗：连汇报人姓名都没填直接生成交付。']
+    ]
+  }
+];
+function setCrime(idx, btn) {
+  const c = crimes[idx];
+  document.getElementById('crimeImg').src = c.img;
+  document.getElementById('crimeCap').innerHTML = c.cap;
+  document.getElementById('crimeNotes').innerHTML = c.notes.map(n => `<li class="red-line"><h3>${n[0]}</h3><p>${n[1]}</p></li>`).join('');
+  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('red-active'));
+  btn.classList.add('red-active');
+}
+
+/* S03 Glance Test */
+let glanceInt = null;
+function startGlanceTest() {
+  clearInterval(glanceInt);
+  document.getElementById('glanceMask').classList.remove('visible');
+  let t = 30;
+  const el = document.getElementById('glanceTimer');
+  el.textContent = '3.0s GO!';
+  glanceInt = setInterval(() => {
+    t--;
+    el.textContent = (t / 10).toFixed(1) + 's';
+    if (t <= 0) {
+      clearInterval(glanceInt);
+      document.getElementById('glanceMask').classList.add('visible');
+    }
+  }, 100);
+}
+function resetGlanceTest() {
+  clearInterval(glanceInt);
+  document.getElementById('glanceMask').classList.remove('visible');
+  document.getElementById('glanceTimer').textContent = '3.0s READY';
+}
+
+/* S08 & S10 Compare Toggles */
+function toggleCompare(group, mode) {
+  document.getElementById(`panel-${group}-before`).classList.toggle('show', mode === 'before');
+  document.getElementById(`panel-${group}-after`).classList.toggle('show', mode === 'after');
+  const b1 = document.getElementById(group === '3dgs' ? 'btn3dgsBefore' : 'btnCivicBefore');
+  const b2 = document.getElementById(group === '3dgs' ? 'btn3dgsAfter' : 'btnCivicAfter');
+  b1.className = 'btn' + (mode === 'before' ? ' red-active' : '');
+  b2.className = 'btn' + (mode === 'after' ? ' cyan-active' : '');
+}
+
+/* S13 1->4 Surgery */
+function setSurgery(step) {
+  const titles = {
+    1: '第 1 步（原罪）：<span class="red">密网格 + 原始 92190 数字 + 无焦点</span>',
+    2: '第 2 步（去噪）：<span class="amber">删光所有边框与多余刻度网格</span>',
+    3: '第 3 步（人话）：<span class="cyan">把 92190 万元直接翻译成「9.2 万亿」</span>',
+    4: '第 4 步（高光）：<span class="green">次要项退为冷灰，全图唯一主角一眼锁死</span>'
+  };
+  document.getElementById('surgeryTitle').innerHTML = titles[step];
+  ['sBtn1','sBtn2','sBtn3','sBtn4'].forEach((id, i) => {
+    const b = document.getElementById(id);
+    b.className = 'btn';
+    if (i + 1 === step) b.classList.add(step === 1 ? 'red-active' : (step === 4 ? 'cyan-active' : 'active'));
+  });
+  document.getElementById('sgFrame').style.opacity = step === 1 ? '1' : '0';
+  document.getElementById('sgGrid').style.opacity = step === 1 ? '1' : '0';
+  const labels = step >= 3 ? ['9.2 万亿元 (占 67%)', '3.0 万亿', '1.2 万亿', '0.2 万亿'] : ['92190', '30417', '12379', '2290'];
+  labels.forEach((txt, i) => document.getElementById('lbl' + (i + 1)).textContent = txt);
+
+  const b1 = document.getElementById('bar1'), b2 = document.getElementById('bar2'), b3 = document.getElementById('bar3'), b4 = document.getElementById('bar4');
+  if (step === 4) {
+    b1.setAttribute('fill', '#38BDF8');
+    [b2,b3,b4].forEach(b => b.setAttribute('fill', '#334155'));
+    document.getElementById('lbl1').setAttribute('fill', '#38BDF8');
+  } else {
+    [b1,b2,b3,b4].forEach(b => b.setAttribute('fill', '#991B1B'));
+    document.getElementById('lbl1').setAttribute('fill', '#F8FAFC');
+  }
+}
+
+/* S17 Silence Pulse */
+function triggerPulse() {
+  const ring = document.getElementById('pulseRing');
+  ring.classList.remove('beating');
+  void ring.offsetWidth;
+  ring.classList.add('beating');
+}
+
+show(0);
+</script>
+</body>
+</html>

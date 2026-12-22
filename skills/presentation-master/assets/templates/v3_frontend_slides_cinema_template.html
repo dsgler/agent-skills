@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>一行代码，一座长城 — 软件工程专业思政极简叙事版 (V3 frontend-slides)</title>
+<style>
+/* ==========================================================================
+   V3: Warm Editorial Cinema (frontend-slides Architecture)
+   Direct Redesign of AI-Generated Deck C (我的专业我的国):
+   - Zero beige icon cards, zero red slogan pill banners, zero raw Excel grids
+   - Parchment editorial canvas (#F7F4EE) + Song/Serif display + ≥45% whitespace
+   - Press E to edit any headline/story inline live in the browser
+   ========================================================================== */
+:root {
+  --bg: #F7F4EE;
+  --ink: #18181B;
+  --muted: #52525B;
+  --light: #A1A1AA;
+  --rule: #DED8CE;
+  --red: #B91C1C;
+  --sans: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100vw; height: 100vh; height: 100dvh;
+  overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper grain & hairline progress */
+.progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--red); z-index: 200; transition: width 0.55s var(--ease); }
+
+.deck { width: 100%; height: 100%; position: relative; }
+.slide {
+  position: absolute; inset: 0;
+  padding: clamp(2.2rem, 4.5vw, 4.4rem) clamp(3rem, 6.5vw, 6.5rem);
+  display: flex; flex-direction: column; justify-content: space-between;
+  opacity: 0; pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.6s var(--ease), transform 0.65s var(--ease);
+}
+.slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--rule); padding-bottom: 0.9rem;
+  font-size: 0.85rem; letter-spacing: 0.16em; color: var(--muted);
+}
+.kicker { color: var(--red); font-weight: 800; }
+
+.stage {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  min-height: 0; padding: 1.5rem 0;
+}
+
+.bot-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px solid var(--rule); padding-top: 0.85rem;
+  font-size: 0.82rem; color: var(--light); letter-spacing: 0.06em;
+}
+
+/* Typography */
+.display {
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 4.4vw, 4.2rem);
+  font-weight: 900; line-height: 1.18; letter-spacing: -0.02em;
+}
+.headline {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  font-weight: 900; line-height: 1.24; max-width: 90%;
+}
+.lead {
+  font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+  color: var(--muted); line-height: 1.75; max-width: 70%;
+  margin-top: 1.1rem;
+}
+.hero-num {
+  font-family: var(--serif);
+  font-size: clamp(4.2rem, 8.5vw, 7.6rem);
+  font-weight: 900; line-height: 1; color: var(--red);
+  letter-spacing: -0.03em;
+}
+
+.grid-2 {
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center; width: 100%;
+}
+.grid-asymm {
+  display: grid; grid-template-columns: 0.78fr 1.22fr; gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center; width: 100%;
+}
+
+/* Open Editorial Columns (Zero rounded cards!) */
+.col-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; width: 100%; }
+.col-item { border-top: 2px solid var(--ink); padding-top: 1.2rem; }
+.col-item.accent { border-top-color: var(--red); }
+.col-item h3 { font-family: var(--serif); font-size: 1.45rem; font-weight: 900; margin-bottom: 0.7rem; }
+.col-item p { font-size: 1rem; color: var(--muted); line-height: 1.7; }
+
+/* Code Accent (subtle micro-to-macro tie-in) */
+.code-line {
+  font-family: var(--mono); font-size: 1.05rem; color: var(--muted);
+  border-left: 3px solid var(--red); padding-left: 1.2rem; line-height: 1.8;
+}
+
+/* Inline Editor HUD (Press E) */
+.edit-badge {
+  position: fixed; top: 1rem; right: 1.4rem;
+  background: var(--ink); color: #fff;
+  padding: 0.4rem 0.9rem; border-radius: 999px;
+  font-size: 0.78rem; font-family: var(--mono); letter-spacing: 0.08em;
+  display: none; z-index: 300;
+}
+body.editing .edit-badge { display: block; }
+body.editing [data-edit]:focus { outline: 2px dashed var(--red); outline-offset: 6px; }
+
+.blink { animation: blink 1.1s steps(1) infinite; color: var(--red); }
+@keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="edit-badge">EDIT MODE ON (按 E 退出并自动记忆)</div>
+
+<main class="deck">
+
+  <!-- S01: Cover (Clean editorial typography, zero red/gold sci-fi cover seam) -->
+  <section class="slide active">
+    <div class="top-bar">
+      <span class="kicker">课程思政重构示范 · 软件工程专业</span>
+      <span>01 / 10</span>
+    </div>
+    <div class="stage">
+      <p class="code-line" style="margin-bottom:2rem;">git commit -m "build digital infrastructure for 1.4 billion people"<span class="blink">_</span></p>
+      <h1 class="display" data-edit>一行代码，<br>一座<span style="color:var(--red);">数字长城</span>。</h1>
+      <p class="lead" data-edit>我的专业我的国 —— 不靠口号与四宫格卡片，用真实工程事故与一线代码讲述中国软件人的担当</p>
+    </div>
+    <div class="bot-bar">
+      <span>按 ← / → 或空格翻页 · 按 E 可直接点击任意文字现场修改</span>
+      <span>V3 · frontend-slides 人文电影版</span>
+    </div>
+  </section>
+
+  <!-- S02: Micro-Story Hook (2011 12306 Crash) -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第一幕 · 真实切口</span>
+      <span>02 / 10</span>
+    </div>
+    <div class="stage">
+      <div class="grid-asymm">
+        <div>
+          <p class="hero-num" data-edit>2011</p>
+          <p style="font-size:1.25rem;font-weight:700;margin-top:0.8rem;" data-edit>那一年的春运抢票季</p>
+        </div>
+        <div>
+          <h2 class="headline" data-edit>当数亿人回家的车票，<br>卡在了一行并发锁上。</h2>
+          <p class="lead" style="max-width:100%;" data-edit>网页白屏、余票死锁、千万级请求瞬间冲垮单体数据库。全世界没有任何一个国家需要面对如此极端的瞬时并发场景——这不是一道课后习题，而是亿万游子能不能在除夕前推开家门。</p>
+        </div>
+      </div>
+    </div>
+    <div class="bot-bar">
+      <span>从“一个具体的人买不到票”开场，替代宏大空话</span>
+      <span>问题—解法叙事</span>
+    </div>
+  </section>
+
+  <!-- S03: Human Engineering (12306 Resolution) -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第一幕 · 民生并发</span>
+      <span>03 / 10</span>
+    </div>
+    <div class="stage">
+      <h2 class="headline" data-edit>中国软件工程的独特之处，在于把<span style="color:var(--red);">冰冷的吞吐指标</span>，写进了亿万人的团圆路上。</h2>
+      <p class="lead" data-edit>2012 到 2024：异步削峰、内存计算、分布式交易架构多轮彻底重构——日售票峰值突破两千万张依然丝滑如水。</p>
+      <div class="col-list" style="margin-top:2.8rem;">
+        <div class="col-item">
+          <h3 data-edit>读懂“并发”的分量</h3>
+          <p data-edit>教科书里写的是锁粒度与缓存一致性；落到春运线上，就是不让农民工师傅在火车站寒风里空刷一夜屏幕。</p>
+        </div>
+        <div class="col-item accent">
+          <h3 data-edit>拒绝拿来主义</h3>
+          <p data-edit>国外没有任何现成商业套件能直接照搬进春运。所有极值压测与容灾逻辑，都靠本土工程师逐行重写。</p>
+        </div>
+        <div class="col-item">
+          <h3 data-edit>这就是“技术的人民性”</h3>
+          <p data-edit>无需在 PPT 底部硬贴一条红色口号，架构本身就已经给出了最有力的回答。</p>
+        </div>
+      </div>
+    </div>
+    <div class="bot-bar">
+      <span>对应课程：《分布式系统》《数据库原理》《高并发架构》</span>
+      <span>03 / 10</span>
+    </div>
+  </section>
+
+  <!-- S04: Zero-Defect Ethics (Tianwen-1 Terror 7 Minutes) -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第二幕 · 工程伦理</span>
+      <span>04 / 10</span>
+    </div>
+    <div class="stage">
+      <div class="grid-2">
+        <div>
+          <span style="color:var(--red);font-family:var(--mono);font-weight:800;letter-spacing:0.12em;">ZERO-DEFECT DISCIPLINE</span>
+          <h2 class="headline" style="margin-top:0.8rem;" data-edit>天问一号降落火星的<br>「恐怖 7 分钟」，没有“重启键”。</h2>
+          <p class="lead" style="max-width:100%;" data-edit>商业 App 崩溃了可以发热修复补丁；星载自主避障软件在 3 亿公里外只有一次机会。软件工程课强调的边界条件与单元测试，正是大国重器的最后防线。</p>
+        </div>
+        <div style="text-align:center;">
+          <p class="hero-num" data-edit>0.0%</p>
+          <p style="font-size:1.35rem;font-weight:800;margin-top:0.8rem;" data-edit>深空自主控制软件的允许故障率</p>
+          <p class="code-line" style="text-align:left;margin-top:1.8rem;">assert(sensor_fusion != NULL); // 每一个空指针检查，都代表国家底线</p>
+        </div>
+      </div>
+    </div>
+    <div class="bot-bar">
+      <span>微观代码纪律（空指针 / 溢出防范） → 宏观家国担当</span>
+      <span>04 / 10</span>
+    </div>
+  </section>
+
+  <!-- S05: Data Reframed (Redeeming Deck C Slide 4's ugly 92190 bar chart!) -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第二幕 · 数据重构示范</span>
+      <span>05 / 10</span>
+    </div>
+    <div class="stage">
+      <h2 class="headline" style="max-width:100%;" data-edit>产业底座成形：软件收入破 <span style="color:var(--red);">13.7 万亿</span>，信息服务占近七成</h2>
+      <p class="lead" style="margin-bottom:1.6rem;max-width:100%;" data-edit>（对比重构 AI 原版第 4 页：删去网格线与米色数字盒，将 92190 亿元清洗为 9.2 万亿元）</p>
+      <svg viewBox="0 0 1200 280" style="width:100%;max-height:42vh;">
+        <text x="190" y="55" fill="#18181B" font-size="22" font-weight="900" text-anchor="end">信息技术服务</text>
+        <rect x="215" y="28" width="460" height="38" rx="3" fill="#B91C1C"/>
+        <text x="695" y="56" fill="#B91C1C" font-size="25" font-weight="900">9.2 万亿元（+11% · 核心增长极）</text>
+
+        <text x="190" y="122" fill="#71717A" font-size="19" text-anchor="end">软件产品</text>
+        <rect x="215" y="98" width="152" height="32" rx="3" fill="#D4CFC7"/>
+        <text x="385" y="122" fill="#71717A" font-size="19">3.0 万亿</text>
+
+        <text x="190" y="185" fill="#71717A" font-size="19" text-anchor="end">嵌入式系统软件</text>
+        <rect x="215" y="161" width="62" height="32" rx="3" fill="#D4CFC7"/>
+        <text x="295" y="185" fill="#71717A" font-size="19">1.2 万亿</text>
+
+        <text x="190" y="248" fill="#71717A" font-size="19" text-anchor="end">信息安全</text>
+        <rect x="215" y="224" width="12" height="32" rx="3" fill="#D4CFC7"/>
+        <text x="245" y="248" fill="#71717A" font-size="19">0.2 万亿</text>
+      </svg>
+    </div>
+    <div class="bot-bar">
+      <span>来源：工信部《2024 年软件和信息技术服务业主要指标》 · 零多余墨水设计</span>
+      <span>05 / 10</span>
+    </div>
+  </section>
+
+  <!-- S06: Ecosystem Long March (Replacing Deck C's 5-box KPI soup!) -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第二幕 · 生态长征</span>
+      <span>06 / 10</span>
+    </div>
+    <div class="stage">
+      <div class="grid-asymm">
+        <div>
+          <p class="hero-num" data-edit>11.9 亿</p>
+          <p style="font-size:1.2rem;font-weight:700;margin-top:0.7rem;" data-edit>不是冷冰冰的出货 KPI，而是十万名社区开发者逐行啃出的自主生态底座</p>
+        </div>
+        <div style="border-left:2px solid var(--rule);padding-left:2.6rem;">
+          <h2 class="headline" style="font-size:clamp(1.7rem,2.6vw,2.3rem);" data-edit>操作系统写完不难，<br>难的是长出自己的“土壤”。</h2>
+          <p class="lead" style="max-width:100%;" data-edit>从早期 Linux 内核社区几乎没有中文签名，到今天 openEuler、openHarmony 成为百万行级开源根社区——生态买不来、等不来，是无数次被拒 PR 与兼容测试磨出来的。</p>
+        </div>
+      </div>
+    </div>
+    <div class="bot-bar">
+      <span>把原本 5 个并列数字卡片浓缩为 1 个有温度的因果故事</span>
+      <span>06 / 10</span>
+    </div>
+  </section>
+
+  <!-- S07: Honest Gap & Struggles -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第三幕 · 直面短板</span>
+      <span>07 / 10</span>
+    </div>
+    <div class="stage">
+      <h2 class="headline" data-edit>真正的自信不是只贴成绩单：<br>我们在<span style="color:var(--red);">工业软件与底层 EDA</span> 仍有硬骨头要啃</h2>
+      <div class="col-list" style="margin-top:2.8rem;">
+        <div class="col-item accent">
+          <h3 data-edit>工业仿真内核</h3>
+          <p data-edit>CAD/CAE 几何求解器涉及数十年工业工艺沉淀，不是短期堆人力能跨越的。</p>
+        </div>
+        <div class="col-item">
+          <h3 data-edit>编译器与工具链</h3>
+          <p data-edit>与国产芯片指令集协同优化的基础编译栈，亟需懂底层系统的青年工程人才。</p>
+        </div>
+        <div class="col-item">
+          <h3 data-edit>长周期工程定力</h3>
+          <p data-edit>敢坐十年冷板凳攻克基础软件，远比追逐一时风口更需要专业信仰。</p>
+        </div>
+      </div>
+    </div>
+    <div class="bot-bar">
+      <span>敢于展现差距与试错过程，思政汇报才立刻脱离“假大空”</span>
+      <span>07 / 10</span>
+    </div>
+  </section>
+
+  <!-- S08: Fake vs Real Civic Pride -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">第三幕 · 祛魅与觉醒</span>
+      <span>08 / 10</span>
+    </div>
+    <div class="stage">
+      <h2 class="headline" style="margin-bottom:2.4rem;" data-edit>软件工程师的爱国，不在红底口号里，在<span style="color:var(--red);">工程纪律</span>里</h2>
+      <div class="grid-2" style="align-items:start;">
+        <div style="border-top:2px solid var(--light);padding-top:1.4rem;">
+          <p style="color:var(--light);font-weight:800;margin-bottom:0.8rem;">假大空套话（AI 常用模版）</p>
+          <p style="font-size:1.35rem;color:var(--muted);line-height:1.8;" data-edit>“我们要坚定理想信念，努力学好专业课，把每一行代码写在祖国大地上，做时代新人。”</p>
+        </div>
+        <div style="border-top:3px solid var(--red);padding-top:1.4rem;">
+          <p style="color:var(--red);font-weight:800;margin-bottom:0.8rem;">真正有力量的工程师自白</p>
+          <p style="font-size:1.35rem;color:var(--ink);font-weight:700;line-height:1.8;" data-edit>“不抄袭一段拼凑代码，认真写好每一个边界单元测试，在开源社区修掉一个卡住国内同行的 Bug。”</p>
+        </div>
+      </div>
+    </div>
+    <div class="bot-bar">
+      <span>用具体行动锚点替代抽象口号</span>
+      <span>08 / 10</span>
+    </div>
+  </section>
+
+  <!-- S09: Call to Action for Students -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">终章 · 落回今晚</span>
+      <span>09 / 10</span>
+    </div>
+    <div class="stage">
+      <p class="code-line" style="margin-bottom:1.6rem;">git add tests/edge_cases.cpp &amp;&amp; git commit -m "fix: prevent overflow under extreme load"</p>
+      <h2 class="display" style="font-size:clamp(2.1rem,3.8vw,3.5rem);" data-edit>我的专业我的国，<br>正落在你今晚提交的那次 <span style="color:var(--red);">commit</span> 里。</h2>
+      <p class="lead" data-edit>不需要等到毕业进入国家级实验室才谈报国。大三课程设计里的一次严格代码审查、一次零容错压力测试，就已经在锻造未来数字长城的承重墙。</p>
+    </div>
+    <div class="bot-bar">
+      <span>从微观学生日常出发，完成情绪闭环</span>
+      <span>09 / 10</span>
+    </div>
+  </section>
+
+  <!-- S10: Closing Resonance (NO "汇报完毕 敬请批评指正"!) -->
+  <section class="slide">
+    <div class="top-bar">
+      <span class="kicker">DISCUSSION · 留白思考</span>
+      <span>10 / 10</span>
+    </div>
+    <div class="stage">
+      <h2 class="display" style="font-size:clamp(2.2rem,3.9vw,3.6rem);max-width:88%;" data-edit>代码没有国界，<br>但写出高质量代码的<span style="color:var(--red);">工程担当</span>，<br>永远守着国家的数字边界。</h2>
+      <p class="lead" style="margin-top:2.2rem;" data-edit>交流问题：在你的专业学习中，哪一段国产基础软件或真实系统的演进史最让你触动？</p>
+    </div>
+    <div class="bot-bar">
+      <span>软件工程专业思政展示重构版 · 零卡片 · 零水印</span>
+      <span>THE END</span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const progress = document.getElementById('progress');
+let cur = 0;
+
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+  progress.style.width = (((cur + 1) / slides.length) * 100) + '%';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (document.body.classList.contains('editing') && e.key !== 'Escape' && e.key.toLowerCase() !== 'e') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+  else if (e.key.toLowerCase() === 'e') {
+    e.preventDefault();
+    const on = document.body.classList.toggle('editing');
+    document.querySelectorAll('[data-edit]').forEach(el => el.contentEditable = on ? 'true' : 'false');
+  }
+});
+
+show(0);
+</script>
+</body>
+</html>

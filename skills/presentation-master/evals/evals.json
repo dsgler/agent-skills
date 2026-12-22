@@ -1,0 +1,29 @@
+{
+  "skill_name": "presentation-master",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我做一个关于大模型 KV-Cache 推理加速的汇报。",
+      "expected_output": "Triggers Phase 0 Pre-Flight Alignment Gate instead of silently assuming .pptx or .html: asks concise, structured questions to clarify (1) deliverable format (.pptx, .html, PDF, and whether to pair with a dual-purpose illustrated .md or cue card), (2) scenario & audience (lab meeting, Oral, pitch, or cross-domain newcomers), (3) light vs dark visual theme, serious vs humorous/illustrated tone, and whether citations/footnotes/page numbers are needed (defaulting to none for a clean canvas), (4) duration / slide budget, and (5) core metrics, hook, or existing paper/draft.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "我下周要在明亮会议室的组会上做一场 10 分钟的学术汇报，介绍刚做完的心电信号（ECG）去噪轻量级模型（推理时间从 85ms 降到 28ms，F1 提升 4.2%）。请直接帮我生成一套亮色极简、无方框、无表格的学术顶会 Oral 风格原生 PPTX 和配套口语化讲稿。",
+      "expected_output": "All 5 Phase 0 dimensions are already explicit, so proceeds directly to build a 12-15 slide light Assertion-Evidence .pptx with zero boxes/tables, full-sentence conclusion headlines, seamless single-accent visual, embedded speaker notes, 0 layout/overflow issues verified via rendered PNG screenshots, and a ~1,450-char humanized spoken script.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "我要参加全国大学生创新创业大赛终审答辩（8分钟），之前做的 PPT 满屏都是方框、奖状拼图和自嗨打勾竞品表。帮我用暗场发布会风格重做一版带平滑过渡的原生 PPTX，再给我一个能现场交互演示核心数据对比的网页版让我对比。",
+      "expected_output": "Produces two genuinely differentiated deliverables: a 10-slide dark-stage Morph .pptx (single pain metric anchor, 2x2 quadrant moat replacing checkmark table, Slide 11+ Q&A backup strategy) and a standalone 100dvh interactive HTML canvas with live data widgets and Presenter HUD, both passing rendered visual QA.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "帮我做一套关于《如何克服拖延症》的分享，产物要一个亮色主题的原生 PPTX，以及一个同时能当讲稿又能直接给人类阅读的图文并茂 md 版本；页数不限，多用趣味插画和正反面例子把道理讲透。",
+      "expected_output": "Builds a light-theme (#F8F7F3) .pptx combining cohesive pure-illustration artwork (verified 100% text-free so users can freely edit all slide copy natively, seamlessly normalized to the slide background) with rich Before/After contrast plates (0 validation/layout issues + rendered PNG inspection), exports all slides to ./slides_png/slide_01.png..slide_NN.png, and produces a Dual-Purpose Illustrated Markdown (.md) interleaving relative slide images, > 🎙️ stage cues, and natural de-AI-ified first-person talk-essay prose.",
+      "files": []
+    }
+  ]
+}
