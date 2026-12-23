@@ -168,6 +168,53 @@ def inspect_theme_cjk_fallbacks(pptx_path: Path) -> list[str]:
                     issues.append(f"{name}: 存在空 <a:ea typeface=""/>")
     return issues
 
+
+def hex_luminance(hx: str) -> float:
+    hx = hx.lstrip("#")
+    r, g, b = int(hx[0:2], 16) / 255.0, int(hx[2:4], 16) / 255.0, int(hx[4:6], 16) / 255.0
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def detect_slide_polarity(prs: Presentation, png_paths: list[Path]) -> list[tuple[str, float]]:
+    """Return list of (polarity_code, luminance) per slide: 'L' (light), 'T' (mid/tinted), 'D' (dark)."""
+    from collections import Counter
+    results = []
+    try:
+        from PIL import Image as _PILImage
+        use_png = len(png_paths) == len(prs.slides)
+    except Exception:
+        _PILImage = None
+        use_png = False
+    if use_png:
+        for p in png_paths:
+            im = _PILImage.open(p).convert("RGB").resize((240, 135))
+            w, h = im.size
+            border = []
+            for x in range(w):
+                border.append(im.getpixel((x, 2)))
+                border.append(im.getpixel((x, h - 3)))
+            for y in range(h):
+                border.append(im.getpixel((2, y)))
+                border.append(im.getpixel((w - 3, y)))
+            q_border = [((r // 16) * 16, (g // 16) * 16, (b // 16) * 16) for r, g, b in border]
+            bg = Counter(q_border).most_common(1)[0][0]
+            lum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255.0
+            code = "L" if lum >= 0.72 else ("D" if lum <= 0.30 else "T")
+            results.append((code, round(lum, 3)))
+        return results
+
+    # Fallback: read <p:bg> solidFill from PPTX XML (default white = 1.0)
+    for slide in prs.slides:
+        lum = 1.0
+        bg_el = slide._element.find(f".//{{{P_NS}}}bg")
+        if bg_el is not None:
+            srgb = bg_el.find(f".//{{{A_NS}}}srgbClr")
+            if srgb is not None and srgb.get("val"):
+                lum = hex_luminance(srgb.get("val"))
+        code = "L" if lum >= 0.72 else ("D" if lum <= 0.30 else "T")
+        results.append((code, round(lum, 3)))
+    return results
+
 def extract_slide_data(prs: Presentation) -> list[dict]:
     slide_w = emu_to_in(prs.slide_width)
     slide_h = emu_to_in(prs.slide_height)
@@ -576,6 +623,32 @@ def print_report(pptx_path: Path, prs: Presentation, slides: list[dict], png_pat
         if same_col:
             print(f"  · 左右面板文字色完全一致：{', '.join(same_col)}")
         print("  💡 观众没时间在投影仪上玩“找茬”：用删除线、降灰+单色高光或专门的视觉 Diff 图，让变化在 1 秒内跳出来。")
+
+
+    # Module 8: Canvas Polarity Continuity (Anti-Flash Radar)
+    polarities = detect_slide_polarity(prs, png_paths)
+    if polarities:
+        print("\n[八、全篇画布明暗极性带（跨页视觉连续性雷达）]")
+        strip_tokens = []
+        flashes = []
+        for i, (code, lum) in enumerate(polarities):
+            prev_c = polarities[i - 1][0] if i > 0 else None
+            next_c = polarities[i + 1][0] if i + 1 < len(polarities) else None
+            is_flash = (prev_c is not None and next_c is not None and prev_c == next_c and code != prev_c and {code, prev_c} == {"L", "D"})
+            if is_flash:
+                flashes.append(f"S{i+1:02d}({prev_c}→{code}→{next_c}, 亮度 {int(lum*100)}%)")
+                strip_tokens.append(f"S{i+1:02d}:[{code}!]")
+            else:
+                strip_tokens.append(f"S{i+1:02d}:{code}")
+        for row_i in range(0, len(strip_tokens), 8):
+            print("  " + "  ".join(strip_tokens[row_i:row_i + 8]))
+        if flashes:
+            print(f"  · 检出孤立单页明暗频闪：{', '.join(flashes)} — 建议改为同极性大留白或微弱同色阶纸底（如亮度差 ≤ 8%），避免打断叙事与刺眼跳变。")
+        else:
+            print("  · 孤立单页明暗频闪（L→D→L / D→L→D）：0 处（视觉连续）")
+        if len(polarities) >= 3 and polarities[0][0] != polarities[-1][0] and polarities[-1][0] != polarities[-2][0]:
+            print(f"  · 非对称孤岛尾页：封面 S01 为 {polarities[0][0]}，但尾页 S{len(polarities):02d} 单独跳变为 {polarities[-1][0]}（请确认是否应与封面保持同一纸面极性）。")
+        print("  💡 把全篇当作材质统一的画册：极性反转只用于首尾双深色封套或连续多页暗场章节，不用单页黑屏冒充呼吸节奏。")
 
     print("\n" + "=" * 72)
     print("下一步：对照渲染图逐页检查视觉节奏与故事推进，再回源脚本修改。")
