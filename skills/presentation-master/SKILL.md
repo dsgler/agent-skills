@@ -37,7 +37,7 @@ Read `references/narrative-and-chinese-typography.md` and `references/methodolog
    - **Minimal kinetic typography breathing slides** (`>= 65%` whitespace, `<= 25` words) to pace cognitive load.
    - Use deterministic **multi-slide step builds** when unfolding complex diagrams or ablations instead of dumping walls of text.
 4. **Asymmetric Breathing Rhythm & Ultra-Minimal Close**: Alternate dense evidence/diff plates with quiet breathing slides (`>= 45–60%` true pixel whitespace). Eliminate `目录 / Outline`, `01–04` filler dividers, and `谢谢聆听 / Thank You`. Keep the closing slide ultra-minimal (**3–12 punchy words** or 3 ultra-short phrases, never a wordy recap + Q&A card).
-5. **Standard Simplified Chinese Typography (`zh-CN`)**: For Simplified Chinese decks, **always** bind `<a:ea typeface="..."/>` AND `lang="zh-CN"` on every Chinese text run (preventing LibreOffice/PowerPoint fallback to Japanese CJK glyphs), and strictly use standard curly quotes `“”` / `‘’` (**zero `「」` / `『』`**).
+5. **Standard Simplified Chinese Typography (`zh-CN`)**: For Simplified Chinese decks, **always** use a real cross-platform Chinese font (`Microsoft YaHei` / `PingFang SC` — **never** Linux-only `Noto * CJK *` names in PPTX XML, which miss on Windows/macOS and fall back to Japanese fonts), bind `<a:ea typeface="..."/>` + `lang="zh-CN"` on every Chinese run, **patch `ppt/theme/theme*.xml`** (`Hans`/`Jpan`/`ea`) to eliminate `宋体`/`ＭＳ Ｐゴシック` fallbacks, and strictly use standard curly quotes `“”` / `‘’` (**zero `「」` / `『』`**).
 
 ---
 

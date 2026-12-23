@@ -43,12 +43,15 @@
 1. **引号规范（GB/T 15834-2011）**：
    - 简体中文演示文稿**必须使用弯引号 `“”` 和 `‘’`**。
    - **禁止使用日文/繁体直角引号 `「」` `『』`**（除非原文直接引用繁体/日文文献标题）。
-2. **强制绑定 `<a:ea>` 与 `lang="zh-CN"`（根治 Linux/LibreOffice 回退日文字形）**：
-   - `python-pptx` 默认的 `run.font.name = "..."` **只写 `<a:latin>`，不写 `<a:ea>`，也不写 `lang="zh-CN"`**！
-   - 在 LibreOffice 和跨平台 PowerPoint 渲染中，汉字读取的是 `<a:ea>` 而非 `<a:latin>`；一旦缺失，会静默回退到系统首个 CJK 字体（Linux 的 `NotoSansCJK.ttc` 索引 0 往往是 **JP 日文字形**），导致“直、骨、复、角、化”和标点全变日式中文。
-   - **构建任何简体中文 `.pptx` 时，必须对每个含中文的 `<a:rPr>` 显式注入**：
-     - `rPr.set("lang", "zh-CN")`
-     - `<a:ea typeface="Noto Sans CJK SC"/>`（标题用 `"Noto Serif CJK SC"`，或 Windows/macOS 目标环境下的 `"Microsoft YaHei"` / `"PingFang SC"`）。
+2. **跨平台标准简体中文字体 + 修补 `theme*.xml` 回退表（根治 Windows/macOS/Linux 回退日文字体）**：
+   - **坑一（缺少 `<a:ea>` 与 `lang="zh-CN"`）**：`python-pptx` 默认的 `run.font.name = "..."` 只写 `<a:latin>`，不写 `<a:ea>`，也不写 `lang="zh-CN"`，汉字会静默回退到系统默认字体。
+   - **坑二（严禁把 Linux 专有字体名写进 PPTX XML）**：**不要**在 `.pptx` 的 `<a:ea>`/`<a:latin>` 里写 `Noto Sans CJK SC` 或 `Noto Serif CJK SC`！Windows 和 macOS 默认都没有这两个字体名，PowerPoint / Keynote / WPS 打开后会直接找不到字体，从而回退到模板自带的 `ppt/theme/theme1.xml`（默认 `Jpan="ＭＳ Ｐゴシック"`、`Hans="宋体"`），瞬间变回日式字体或老宋体；同时 `Noto Serif CJK` 本身也偏日系明朝体观感。
+   - **坑三（必须同步修补 `ppt/theme/theme*.xml`）**：`python-pptx` 默认母版主题里自带 `<a:ea typeface=""/>`、`<a:font script="Hans" typeface="宋体"/>` 与 `<a:font script="Jpan" typeface="ＭＳ Ｐゴシック"/>`。
+   - **简体中文 `.pptx` 三件套硬规则**：
+     1. 原生文本框优先使用跨平台标准简体无衬线字体 **`Microsoft YaHei`**（微软雅黑，Windows/Office 365/WPS 原生内置，macOS 自动映射 `PingFang SC`，Linux LibreOffice 在 `lang="zh-CN"` 下自动回退至标准 SC 字形），或在纯 macOS Keynote 场景使用 `PingFang SC`。
+     2. 每个含中文的 `<a:rPr>` 必须显式注入 `lang="zh-CN"` + `<a:ea typeface="Microsoft YaHei"/>` + `<a:latin typeface="Microsoft YaHei"/>`。
+     3. 保存 `.pptx` 后，修补压缩包内所有 `ppt/theme/theme*.xml`，将 `<a:ea typeface=""/>`、`script="Hans"` 与 `script="Jpan"` 全部统一替换为 `Microsoft YaHei`，彻底掐断日式字体回退链。
+     4. 若在 Linux 沙盒用 Pillow/Matplotlib 离线渲染视觉图板 PNG，则必须加载 `NotoSansCJK-*.ttc` 的 **`index=2`（SC）**（`index=0` 是 JP，绝不可用），且统一用无衬线黑体而非偏明朝体的 Serif。
 3. **防 Reward Hacking 的双镜审稿流程**：
    - **第一镜（结构底线）**：`qa_pptx.py` / `validate_pptx.py` 只负责确保 0 溢出、0 撞字、0 图片拉伸。**过关不代表好 PPT！**
    - **第二镜（非量化 X 光透视）**：运行 `python3 scripts/deck_xray.py <deck.pptx> --png-dir <dir>`，像读体检片一样逐项审视标题故事线、真实像素留白、圆角框数量、版式单调度、中文字体绑定与对比页 Diff 反差——不追分、不凑数，只问：**“如果我是坐在后排的真实观众，这页我 3 秒能看懂吗？”**

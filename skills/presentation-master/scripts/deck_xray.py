@@ -145,6 +145,29 @@ def measure_png_whitespace(png_paths: list[Path]) -> list[float] | None:
     return ratios
 
 
+
+NON_PORTABLE_OR_JP_FONTS = (
+    "noto sans cjk", "noto serif cjk", "ms pgothic", "ｍｓ ｐゴシック",
+    "ms gothic", "ms mincho", "yu gothic", "yu mincho", "hiragino kaku",
+    "meiryo", "simsun", "宋体",
+)
+
+def inspect_theme_cjk_fallbacks(pptx_path: Path) -> list[str]:
+    """Check ppt/theme/theme*.xml for unpatched empty <a:ea> or 宋体 / ＭＳ Ｐゴシック fallbacks."""
+    import zipfile
+    issues = []
+    with zipfile.ZipFile(pptx_path, "r") as z:
+        for name in sorted(z.namelist()):
+            if name.startswith("ppt/theme/theme") and name.endswith(".xml"):
+                xml_s = z.read(name).decode("utf-8", errors="ignore")
+                if 'typeface="ＭＳ Ｐゴシック"' in xml_s or 'typeface="MS PGothic"' in xml_s:
+                    issues.append(f"{name}: 仍含日文回退字体 ＭＳ Ｐゴシック")
+                if 'script="Hans" typeface="宋体"' in xml_s:
+                    issues.append(f"{name}: Hans 默认字体仍为老宋体")
+                if '<a:ea typeface=""/>' in xml_s:
+                    issues.append(f"{name}: 存在空 <a:ea typeface=""/>")
+    return issues
+
 def extract_slide_data(prs: Presentation) -> list[dict]:
     slide_w = emu_to_in(prs.slide_width)
     slide_h = emu_to_in(prs.slide_height)
@@ -169,6 +192,7 @@ def extract_slide_data(prs: Presentation) -> list[dict]:
         total_zh_runs = 0
         missing_ea_runs = 0
         missing_zh_lang_runs = 0
+        non_portable_fonts = set()
         jp_quotes = []
         ascii_zh_quotes = []
         strikethrough_runs = 0
@@ -385,6 +409,7 @@ def extract_slide_data(prs: Presentation) -> list[dict]:
             "total_zh_runs": total_zh_runs,
             "missing_ea_runs": missing_ea_runs,
             "missing_zh_lang_runs": missing_zh_lang_runs,
+            "non_portable_fonts": sorted(non_portable_fonts),
             "jp_quotes": jp_quotes,
             "ascii_zh_quotes": ascii_zh_quotes,
             "is_comparison": is_comparison,
@@ -428,7 +453,7 @@ def print_report(pptx_path: Path, prs: Presentation, slides: list[dict], png_pat
         print(tag)
     if waste_slides:
         print(f"  · 疑似目录/谢谢聆听废页：{', '.join(waste_slides)}")
-    print("  💡 请做「顺序互换测试」：如果把中间几页调换顺序毫无违和感，说明写成了一格格「中药铺抽屉」而非因果推进的故事弧。")
+    print("  💡 请做“顺序互换测试”：如果把中间几页调换顺序毫无违和感，说明写成了一格格“中药铺抽屉”而非因果推进的故事弧。")
 
     # Module 2: Whitespace, Visual Presence & Closing Density
     print("\n[二、视觉留白、图文密度与尾页拥挤度]")
@@ -521,8 +546,19 @@ def print_report(pptx_path: Path, prs: Presentation, slides: list[dict], png_pat
             print("  · 日文/繁体直角引号「」『』：0 页（规范）")
         if asc_q_slides:
             print(f"  · 中文旁混用英文直引号 \"：{', '.join(asc_q_slides)}")
-        if ea_missing_slides or lang_missing_slides or jp_q_slides:
-            print("  💡 简体中文成稿请在每个含中文 run 的 <a:rPr> 显式写入 lang=\"zh-CN\" 与 <a:ea typeface=\"...\"/>，并统一用弯引号 “” ‘’。")
+        bad_font_slides = [(f"S{s['idx']:02d}", s.get("non_portable_fonts", [])) for s in slides if s.get("non_portable_fonts")]
+        theme_issues = inspect_theme_cjk_fallbacks(pptx_path)
+        if bad_font_slides:
+            bad_names = sorted({f for _, fs in bad_font_slides for f in fs})
+            print(f"  · 跨平台缺失/偏日式字体名：{len(bad_font_slides)}/{n} 页（{', '.join(bad_names)}）— Windows/macOS PowerPoint 打开会丢字体并回退日式/宋体！")
+        else:
+            print("  · 跨平台字体兼容性：未检出 Linux 专有 Noto CJK 或日文字体名")
+        if theme_issues:
+            print(f"  · 母版 theme*.xml 未修补回退表：{'; '.join(theme_issues[:4])}")
+        else:
+            print("  · 母版 theme*.xml 东亚回退表：已修补（无 ＭＳ Ｐゴシック / 老宋体 残留）")
+        if ea_missing_slides or lang_missing_slides or jp_q_slides or bad_font_slides or theme_issues:
+            print("  💡 简体中文成稿请统一用 Microsoft YaHei / PingFang SC，显式写入 lang=\"zh-CN\" 与 <a:ea>，修补 theme*.xml，并统一用弯引号 “” ‘’。")
 
     # Module 7: Before/After Diff Contrast
     comp_slides = [s for s in slides if s["is_comparison"]]
