@@ -294,6 +294,22 @@ def analyze_text(text: str) -> str:
             "     请执行【段落互换测试】：这些要点是环环相扣的推进链，还是静态平铺的“中药铺抽屉”？"
         )
 
+    # 均质说明书标签体检测（常见于 AI 辅助生成的实验报告/技术复盘：反复出现 **设计要点**: / **优势**: / **权衡因素**: 等）
+    label_card_pat = re.compile(
+        r"^(?:\d+\.\s*|[-*]\s*)?(?:\*\*)?(?:设计要点|关键设计|设计权衡|权衡因素|优势|优点|特点|实现特点|关键验证点|测试内容|解决方案|启示|检查目的|核心挑战|易错点补充|参数选择理由)(?:\*\*)?\s*[：:]"
+    )
+    label_card_hits = []
+    for i, p in enumerate(paras, 1):
+        m = label_card_pat.match(p.strip())
+        if m:
+            label_card_hits.append((i, m.group(0).strip()))
+    if len(label_card_hits) >= 4:
+        sample_labels = "、".join(f"第{i}段「{lbl}」" for i, lbl in label_card_hits[:5])
+        report.append(
+            f"  💡 提示：检测到均质“说明书标签卡片体”（共 {len(label_card_hits)} 处，如 {sample_labels}）。\n"
+            "     真实课程实验与技术复盘往往按排查顺序与因果取舍自然展开，不会在每段代码下机械贴同一套标签。"
+        )
+
     # 段首句一览：不打分，只把每段第一句排成一列，让审稿人自己读
     if len(paras) >= 2:
         report.append("\n[段首句一览（只读这一列，像不像一份提纲？）]")
@@ -335,7 +351,7 @@ def analyze_text(text: str) -> str:
             f"  💡 首段开篇提示：首句疑似宏大背景“清嗓子”（“{first_para[:38]}……”），试着砍掉前两句直接进真问题。"
         )
     last_para = paras[-1]
-    if re.search(r"(总而言之|综上所述|唯有如此|只有.{2,20}才能|以期为.{2,20}提供|共创|最后一公里|不肯熄)", last_para[-100:]):
+    if re.search(r"(总而言之|综上所述|唯有如此|只有.{2,20}才能|以期为.{2,20}提供|共创|最后一公里|不肯熄|奠定了坚实的基础|打下了坚实的基础|深刻体会到|受益匪浅|收获很大|双刃剑|不是银弹|真正的效率提升来自人机协作|替我完成思考|掌握了一套.{0,6}方法论)", last_para[-160:]):
         report.append(
             f"  💡 结尾收束提示：末段疑似总结复述、口号拔高或糖水升华（“……{last_para[-45:]}”），测试直接删去末句是否更有力。"
         )
