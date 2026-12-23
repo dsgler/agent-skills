@@ -1,6 +1,6 @@
 ---
 name: human-writing
-description: 帮助 AI 与人类写出言之有物、像真人讲述、低认知负荷且无“AI 味”与莫名口癖的文章、产品推广文案与技术文档。核心不是禁用词表，而是让文字顺着事情的发展和作者的思路走，去掉“每段先下结论”的总分卡片与“有两件事得提前说清楚/这两点我们不打算藏着”式报幕表演腔。涵盖初稿直出（Writer）与成稿审改（Judge/Editor），提供单 AI 显式自省、双 AI 独立审稿以及跨篇自适应口癖雷达（prose_xray.py --tics），附大量真实人类文章样本。当用户要求写作、润色、改写、审稿、去 AI 味、降 AIGC 痕迹、改进文风、提升可读性，或撰写学术论文、思政/社会调研报告、实验/技术复盘、新产品/开源项目推广文案（发布会、公众号、Show HN、README）、文学散文、技术文档与深度回答时，主动加载本技能。
+description: 帮助 AI 与人类写出言之有物、像真人讲述、低认知负荷且无“AI 味”与莫名口癖的文章、产品推广文案与技术文档。核心不是禁用词表，而是让文字顺着事情的发展和作者的思路走，去掉“每段先下结论”的总分卡片与“有两件事得提前说清楚/这两点我们不打算藏着”式报幕表演腔。涵盖初稿直出（Writer）与成稿审改（Judge/Editor），提供单 AI 显式自省、双 AI 独立审稿以及跨篇自适应口癖雷达（prose_xray.py --tics），附大量真实人类文章样本。当用户要求写作、润色、改写、审稿、去 AI 味、降 AIGC 痕迹、改进文风、提升可读性，或撰写学术论文、思政/社会调研报告、日常课程实验报告/探索笔记（含人机协作心得）、生产与科研复盘、新产品/开源项目推广文案（发布会、公众号、Show HN、README）、文学散文、技术文档与深度回答时，主动加载本技能。
 ---
 
 # 活人文章学
@@ -93,7 +93,7 @@ AI 的段首句几乎总是本段的结论或主题宣告：“这类事并非�
 | 学术论文与学理评述 | 反常现象 → 前人假设为何失灵 → 机制与证据；冷静克制 | [`academic-writing.md`](references/tasks/academic-writing.md) |
 | 思政报告与基层调研 | 真人切口 → 数据托底 → 制度原因 → 具体办法；平实 | [`civic-fieldwork.md`](references/tasks/civic-fieldwork.md) |
 | 实验报告与工程复盘（生产/科研） | 异常 → 按排查顺序排除岔路 → 锁定原因与边界；精确诚实 | [`engineering-postmortem.md`](references/tasks/engineering-postmortem.md) |
-| **日常课程实验与探索笔记（含人机协作心得）** | 先采访防代编 → Plan A 碰壁 → 排查与多迈一步 → 具体人机交互复盘；认真但不端着 | [`course-lab-report.md`](references/tasks/course-lab-report.md) |
+| **日常课程实验与探索笔记（含人机协作心得）** | 先采访防代编 → Plan A 碰壁/盲区与妥协留白 → 排查与多迈一步 → 去“前实后虚”人机协作复盘；禁用均质说明书标签体 | [`course-lab-report.md`](references/tasks/course-lab-report.md) |
 | 新产品与开源项目推广 | 作者自己的痛点 → 参数换成体感 → 打开引擎盖 → 直接交代短板 → 怎么上手 | [`product-launch.md`](references/tasks/product-launch.md) |
 | 文学写作与非虚构散文 | 偏爱的细节 → 生活的毛边 → 情绪溢出前停笔 | [`literary-prose.md`](references/tasks/literary-prose.md) |
 | 技术问答、操作文档 | 第一行给答案或命令 → 有限的分步 → 平静地说报错 → 一个下一步 | [`tech-docs-daily.md`](references/tasks/tech-docs-daily.md) |
