@@ -231,6 +231,8 @@ def extract_slide_data(prs: Presentation) -> list[dict]:
         defensive_hits = []
         real_visuals = 0
         tiny_icons = 0
+        monolith_pics = []
+        pic_aspects = []
         charts = []
         tables = 0
         accent_colors = set()
@@ -281,6 +283,11 @@ def extract_slide_data(prs: Presentation) -> list[dict]:
                     tiny_icons += 1
                 else:
                     real_visuals += 1
+                    area_ratio = (w * h) / max(slide_w * slide_h, 0.01)
+                    aspect = w / max(h, 0.01)
+                    pic_aspects.append(round(aspect, 2))
+                    if area_ratio >= 0.45 and aspect >= 1.5:
+                        monolith_pics.append((round(w, 1), round(h, 1), round(area_ratio * 100)))
             if shape.has_chart:
                 charts.append(str(shape.chart.chart_type).split()[0])
             if shape.has_table:
@@ -385,7 +392,14 @@ def extract_slide_data(prs: Presentation) -> list[dict]:
         elif tables:
             media_tag = "TABLE"
         elif real_visuals > 0:
-            media_tag = f"PIC({real_visuals})" if real_visuals > 1 else "PIC"
+            if monolith_pics:
+                media_tag = "PIC_MONOLITH"
+            elif real_visuals > 1:
+                media_tag = f"SPLIT_PIC({real_visuals})"
+            elif pic_aspects and pic_aspects[0] < 1.15:
+                media_tag = "ART_ILLUST"
+            else:
+                media_tag = "HYBRID_PIC"
         elif tiny_icons > 0:
             media_tag = "ICON_ONLY"
         else:
@@ -440,6 +454,7 @@ def extract_slide_data(prs: Presentation) -> list[dict]:
             "waste_hit": waste_hit,
             "total_chars": total_chars,
             "real_visuals": real_visuals,
+            "monolith_pics": monolith_pics,
             "tiny_icons": tiny_icons,
             "charts": charts,
             "tables": tables,
@@ -649,6 +664,19 @@ def print_report(pptx_path: Path, prs: Presentation, slides: list[dict], png_pat
         if len(polarities) >= 3 and polarities[0][0] != polarities[-1][0] and polarities[-1][0] != polarities[-2][0]:
             print(f"  · 非对称孤岛尾页：封面 S01 为 {polarities[0][0]}，但尾页 S{len(polarities):02d} 单独跳变为 {polarities[-1][0]}（请确认是否应与封面保持同一纸面极性）。")
         print("  💡 把全篇当作材质统一的画册：极性反转只用于首尾双深色封套或连续多页暗场章节，不用单页黑屏冒充呼吸节奏。")
+
+
+    # Module 9: Editability & Monolith Image Radar (Anti-"PDF-in-PPTX")
+    mono_slides = [s for s in slides if s.get("monolith_pics")]
+    print("\n[九、可编辑性与整版贴图雷达（防“PPT 套壳 PDF”）]")
+    if mono_slides:
+        mono_desc = [f"S{s['idx']:02d}({s['monolith_pics'][0][2]}%面积, 原生仅{s['total_chars']}字)" for s in mono_slides]
+        print(f"  · 检出横幅整版大图页（单图占面积 ≥ 45% 且宽高比 ≥ 1.5）：{len(mono_slides)}/{n} 页")
+        print(f"    明细：{', '.join(mono_desc)}")
+        print("  💡 请逐页审视：这些整版大图里是否夹带了本可用原生 PPT 富文本/形状实现的内容（如文字 Diff、三层列表、KPI 数字、简单框图）？")
+        print("     原则：一图一语义——复杂图表只导纯图本体，文字与简单结构回归原生，让人类能改字、调位、加分步动画。")
+    else:
+        print("  · 横幅整版大图页（单图 ≥ 45% 面积）：0 页（原生与局部图拆分良好，可编辑性高）")
 
     print("\n" + "=" * 72)
     print("下一步：对照渲染图逐页检查视觉节奏与故事推进，再回源脚本修改。")

@@ -37,7 +37,8 @@ Read `references/narrative-and-chinese-typography.md` and `references/methodolog
    - **Minimal kinetic typography breathing slides** (`>= 65%` whitespace, `<= 25` words) to pace cognitive load.
    - Use deterministic **multi-slide step builds** when unfolding complex diagrams or ablations instead of dumping walls of text.
 4. **Asymmetric Breathing Rhythm, Canvas Polarity Discipline & Ultra-Minimal Close**: Alternate dense evidence/diff plates with quiet breathing slides (`>= 45–60%` true pixel whitespace). **Preserve canvas polarity across the deck**—create pauses via whitespace, scale contrast, or subtle same-polarity tonal paper shifts (`<= 8%` luminance delta, e.g., `#F8F7F3` -> `#EFECE4`), NEVER via isolated single-slide black flashes (`L->D->L`) or an asymmetric lone dark closing slide on a light-cover deck. Eliminate `目录 / Outline`, `01–04` filler dividers, and `谢谢聆听 / Thank You`. Keep the closing slide ultra-minimal (**3–12 punchy words** or 3 ultra-short phrases, never a wordy recap + Q&A card).
-5. **Standard Simplified Chinese Typography (`zh-CN`)**: For Simplified Chinese decks, **always** use a real cross-platform Chinese font (`Microsoft YaHei` / `PingFang SC` — **never** Linux-only `Noto * CJK *` names in PPTX XML, which miss on Windows/macOS and fall back to Japanese fonts), bind `<a:ea typeface="..."/>` + `lang="zh-CN"` on every Chinese run, **patch `ppt/theme/theme*.xml`** (`Hans`/`Jpan`/`ea`) to eliminate `宋体`/`ＭＳ Ｐゴシック` fallbacks, and strictly use standard curly quotes `“”` / `‘’` (**zero `「」` / `『』`**).
+5. **Native-First & Editability Discipline (Anti-"PDF-in-PPTX" Monolith Images)**: Follow the 4-tier split in `references/narrative-and-chinese-typography.md` — keep text hierarchies, strikethrough/highlight Text Diffs, big KPI callouts, simple 2–4 box diagrams, and simple bars **100% native editable PPTX**; restrict script-rendered PNGs strictly to complex data/mechanism charts and **one semantic unit per image** (never weld two different modules or whole-slide prose into one giant `9in × 4in` dead PNG).
+6. **Standard Simplified Chinese Typography (`zh-CN`)**: For Simplified Chinese decks, **always** use a real cross-platform Chinese font (`Microsoft YaHei` / `PingFang SC` — **never** Linux-only `Noto * CJK *` names in PPTX XML, which miss on Windows/macOS and fall back to Japanese fonts), bind `<a:ea typeface="..."/>` + `lang="zh-CN"` on every Chinese run, **patch `ppt/theme/theme*.xml`** (`Hans`/`Jpan`/`ea`) to eliminate `宋体`/`ＭＳ Ｐゴシック` fallbacks, and strictly use standard curly quotes `“”` / `‘’` (**zero `「」` / `『』`**).
 
 ---
 
@@ -67,7 +68,7 @@ Read `references/ai-ppt-antipatterns.md`. Passing mechanical validation is only 
    - Does the **Headline Spine** tell a story or read like a drawer catalog?
    - Are there **text-only walls**, **bloated closing slides**, or **low-whitespace (< 45%) slides**?
    - Did **roundRect cards, tag pills, kickers, or defensive meta-text** sneak back in?
-   - Are **layouts or bar charts repeating**? Are **accent colors disciplined** and is the **canvas polarity strip** free of jarring `L→D→L` flashes?
+   - Are **layouts or bar charts repeating**? Are **accent colors disciplined**, is the **canvas polarity strip** free of jarring `L→D→L` flashes, and are there **monolith whole-slide PNGs** hiding editable text?
    - Are **`<a:ea>` + `lang="zh-CN"`** bound and **`「」` brackets = 0**?
    - Do **Before/After slides** show unmistakable 1-second visual diff contrast?
 3. **Rendered PNG Eyeball Check**: Visually inspect the contact sheet and dense/diagram slides as a real back-row viewer before handoff.
