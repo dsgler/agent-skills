@@ -100,6 +100,34 @@ COMMON_FUNCTION_FRAGMENTS = {
 }
 
 SENT_SPLIT_RE = re.compile(r"[^。！？!?；;\n]+[。！？!?；;]?")
+CLAUSE_SPLIT_RE = re.compile(r"[，,；;：:]+")
+NEG_CLAUSE_RE = re.compile(
+    r"(?:没有|没|并非|并不是|并不|既不|也不|还不|又不|不需要|不用|不做|不依赖|不含|不涉及|无须|无需|并无|也无|未|"
+    r"不(?!过|少|仅|但|错|知|管|论|怕|妨|然|同|足|到|够|久|断|停|禁|得不))"
+)
+
+
+def detect_consecutive_negations(sents: list[str]) -> list[tuple[str, int]]:
+    """
+    检测同一句中连续 2 个及以上含否定词（不/没有/没/无需/未/并无等）的分句，
+    提醒审稿人检查是否属多余的“先列它不是/没有什么”否定并列。
+    """
+    hits: list[tuple[str, int]] = []
+    for sent in sents:
+        clauses = [c.strip() for c in CLAUSE_SPLIT_RE.split(sent) if char_len(c) >= 2]
+        if len(clauses) < 2:
+            continue
+        run: list[str] = []
+        for c in clauses:
+            if NEG_CLAUSE_RE.search(c):
+                run.append(c)
+            else:
+                if len(run) >= 2:
+                    hits.append(("，".join(run), len(run)))
+                run = []
+        if len(run) >= 2:
+            hits.append(("，".join(run), len(run)))
+    return hits
 
 
 def load_human_baseline(path: Path = DEFAULT_BASELINE_PATH) -> dict | None:
@@ -400,9 +428,13 @@ def analyze_text(text: str) -> str:
     for pat, label in NOMINALIZATION_PATTERNS:
         for m in re.finditer(pat, text):
             nom_hits.append(f"「{m.group(0)}」 → {label}")
+    for snippet, count in detect_consecutive_negations(all_sents):
+        nom_hits.append(
+            f"「{snippet}」 → 连续 {count} 处否定并列嫌疑（检查是否先说“没有/不做 X，也不 Y”，改为直接陈述它是什么/做了什么）"
+        )
     if nom_hits:
         report.append(f"- 弱动词/名词化/高频套路热点（共 {len(nom_hits)} 处）：")
-        for h in nom_hits[:6]:
+        for h in nom_hits[:8]:
             report.append(f"    · {h}")
 
     triads = re.findall(r"[\u4e00-\u9fff]{2,10}、[\u4e00-\u9fff]{2,10}(?:以及|及|与|和|或)[\u4e00-\u9fff]{2,12}", text)
